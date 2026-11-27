@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.5
+
+- Guide of all the settings and of the use (German, docs/ANLEITUNG.md): menu Billing > Reminders > Guide, and the tab Guide of the setup.
+
 ## 1.1.4
 
 - Print a reminder: when the next level is due, the button becomes a menu "Print the current level" / "Record <level> and print": the level is recorded as sent by post (with its fee), then its PDF opens in a new tab. Not due: the button prints the current level, as before.

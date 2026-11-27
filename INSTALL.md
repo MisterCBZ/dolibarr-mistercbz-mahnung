@@ -76,6 +76,7 @@ Ohne aktiven Job wird nichts automatisch versendet. Mahnungen gehen dann nur von
 
 ## 7. Wo finde ich was?
 
+- **Rechnungen > Mahnungen > Anleitung** (und Reiter „Anleitung“ in den Einstellungen): ausführliche Anleitung zu allen Einstellungen und zur Bedienung, auch als [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 - **Rechnungen > Mahnungen:** Arbeitsliste der zu mahnenden Kunden, mit Massenversand.
 - **Rechnungen > Kundenrechnungen > Offene Posten:** alle offenen Rechnungen mit Mahnstufe und Tagen seit Fälligkeit.
 - **Reiter „Mahnungen“ auf jeder Kundenrechnung:** Stand, nächste Stufe, Verlauf, Aufstellung von Zinsen und Gebühren, Button „Mahnung drucken“ (PDF der aktuellen Stufe). Dort wird auch zum Abschluss die **Gebührenrechnung** erstellt.

@@ -83,7 +83,7 @@ class modMahnung extends DolibarrModules
 		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.1.4';
+		$this->version = '1.1.5';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -380,6 +380,20 @@ class modMahnung extends DolibarrModules
 			'position' => 111,
 			'enabled' => 'isModEnabled("mahnung") && isModEnabled("invoice")',
 			'perms' => '$user->hasRight("mahnung", "read") && $user->hasRight("facture", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(	// The guide of the settings and of the use
+			'fk_menu' => 'fk_mainmenu=billing,fk_leftmenu=mahnung',
+			'type' => 'left',
+			'titre' => 'MahnungGuide',
+			'mainmenu' => 'billing',
+			'leftmenu' => 'mahnung_guide',
+			'url' => '/mahnung/guide.php',
+			'langs' => 'mahnung@mahnung',
+			'position' => 113,
+			'enabled' => 'isModEnabled("mahnung") && isModEnabled("invoice")',
+			'perms' => '$user->hasRight("mahnung", "read")',
 			'target' => '',
 			'user' => 0,
 		);

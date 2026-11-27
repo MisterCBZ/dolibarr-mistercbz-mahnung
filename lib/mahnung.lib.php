@@ -78,6 +78,11 @@ function mahnungAdminPrepareHead()
 	$h++;
 	*/
 
+	$head[$h][0] = dolBuildUrl(dol_buildpath("/mahnung/admin/guide.php", 1));
+	$head[$h][1] = $langs->trans("MahnungGuide");
+	$head[$h][2] = 'guide';
+	$h++;
+
 	$head[$h][0] = dolBuildUrl(dol_buildpath("/mahnung/admin/about.php", 1));
 	$head[$h][1] = $langs->trans("About");
 	$head[$h][2] = 'about';
@@ -96,4 +101,19 @@ function mahnungAdminPrepareHead()
 	complete_head_from_modules($conf, $langs, null, $head, $h, 'mahnung@mahnung', 'remove');
 
 	return $head;
+}
+
+/**
+ * Guide of the settings and of the use of the module (docs/ANLEITUNG.md, in German) as HTML
+ *
+ * @return	string	HTML of the guide, empty if the file is missing
+ */
+function mahnungGetGuideHtml()
+{
+	require_once DOL_DOCUMENT_ROOT.'/core/lib/parsemd.lib.php';
+
+	$file = dol_buildpath('/mahnung/docs/ANLEITUNG.md', 0);
+	$content = (is_readable($file) ? (string) file_get_contents($file) : '');
+
+	return ($content === '' ? '' : '<div class="mahnung-guide">'.dolMd2Html($content).'</div>');
 }
