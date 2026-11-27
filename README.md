@@ -1,6 +1,6 @@
 # Mahnung für Dolibarr: Mahnwesen mit Mahngebühren und Verzugszinsen
 
-Projekt: <https://github.com/MisterCBZ/dolibarr-mahnnung>
+Projekt: <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>
 
 **dolibarr-mahnung 1.0.10**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
 
@@ -8,7 +8,7 @@ Projekt: <https://github.com/MisterCBZ/dolibarr-mahnnung>
 > **Maxime DION, [Guiltek](https://www.guiltek.fr)**: <https://github.com/guiltekmdion/dolibarr-relances>.
 > Die gesamte Mahnlogik (Stufen, Liste, Reiter, Zahlungszusagen, PDF, Statistik, Lastschriften, Zahlungspläne) stammt aus diesem Projekt.
 > Die Originaldokumentation liegt unverändert unter [docs/original-relances](docs/original-relances/) (Englisch und Französisch).
-> Fragen und Fehlermeldungen zu diesem Fork bitte an Christoph Sareng (<doli@vssi.de>) bzw. als Issue im [Projekt des Forks](https://github.com/MisterCBZ/dolibarr-mahnnung/issues), nicht an Guiltek richten.
+> Fragen und Fehlermeldungen zu diesem Fork bitte an Christoph Sareng (<doli@vssi.de>) bzw. als Issue im [Projekt des Forks](https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung/issues), nicht an Guiltek richten.
 
 Das Modul heißt technisch `mahnung` (Ordner `htdocs/custom/mahnung`, Modulnummer 230810). Es kann daher **neben** dem Original installiert werden. Beide teilen sich keine Daten: Mahnstufen, Einstellungen und Ereignisse sind getrennt. Aktivieren Sie aber nicht beide gleichzeitig für dieselben Rechnungen, sonst werden Kunden doppelt gemahnt.
 
@@ -98,6 +98,6 @@ Alle übrigen Funktionen und Regeln (Liste der zu mahnenden Kunden, Reiter auf d
 ## Lizenz und Autoren
 
 - Copyright (C) 2026 Maxime DION, Guiltek (<m.dion@guiltek.fr>): Originalmodul Relances, <https://github.com/guiltekmdion/dolibarr-relances>.
-- Copyright (C) 2026 Christoph Sareng (<doli@vssi.de>), <https://github.com/MisterCBZ/dolibarr-mahnnung>: Initiator des Forks „Mahnung“ (Mahngebühren pro Stufe, Verzugszinsen ab Stufe und bis zur Zahlung, Privatkunden, Gebührenrechnung zum Abschluss, deutsche Übersetzung).
+- Copyright (C) 2026 Christoph Sareng (<doli@vssi.de>), <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>: Initiator des Forks „Mahnung“ (Mahngebühren pro Stufe, Verzugszinsen ab Stufe und bis zur Zahlung, Privatkunden, Gebührenrechnung zum Abschluss, deutsche Übersetzung).
 
 Dieses Programm ist freie Software: Sie können es unter den Bedingungen der GNU General Public License, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder modifizieren, entweder gemäß Version 3 der Lizenz oder (nach Ihrer Wahl) jeder späteren Version. Siehe [COPYING](COPYING).

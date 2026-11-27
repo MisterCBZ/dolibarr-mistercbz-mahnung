@@ -1,6 +1,6 @@
 # Installationsanleitung: Modul Mahnung für Dolibarr
 
-Projekt: <https://github.com/MisterCBZ/dolibarr-mahnnung>
+Projekt: <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>
 
 ## 1. Voraussetzungen
 
@@ -14,7 +14,7 @@ Projekt: <https://github.com/MisterCBZ/dolibarr-mahnnung>
 
 ## 2. Herunterladen
 
-Laden Sie auf der [Release-Seite](https://github.com/MisterCBZ/dolibarr-mahnnung/releases) die Datei **`module_mahnung-<Version>.zip`** herunter.
+Laden Sie auf der [Release-Seite](https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung/releases) die Datei **`module_mahnung-<Version>.zip`** herunter.
 
 Nehmen Sie **nicht** „Source code (zip)“. Dieses Archiv hat nicht den Aufbau, den Dolibarr zum Installieren erwartet.
 
@@ -100,6 +100,6 @@ Die Tabelle `llx_mahnung_level`, die Einstellungen `MAHNUNG_*` und die Ereigniss
 - **Menüpunkt fehlt:** Modul deaktivieren und wieder aktivieren. Menüeinträge legt Dolibarr nur beim Aktivieren an.
 - **Fehlermeldung, z. B. SQL-Fehler:** Unter Start > Einstellungen > Module das Modul **Debug-Logs** (Syslog) aktivieren. Die vollständige Meldung steht dann in `documents/dolibarr.log`.
 - **Keine E-Mails:** E-Mail-Einstellungen von Dolibarr prüfen, ebenso eine E-Mail-Adresse beim Kunden bzw. beim gewählten Kontakttyp.
-- **Fehler melden:** als Issue im [Projekt](https://github.com/MisterCBZ/dolibarr-mahnnung/issues), mit Dolibarr- und PHP-Version und dem Auszug aus `dolibarr.log`.
+- **Fehler melden:** als Issue im [Projekt](https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung/issues), mit Dolibarr- und PHP-Version und dem Auszug aus `dolibarr.log`.
 
 **Nebeneinander mit dem Original:** Das Modul kann neben dem Original „Relances“ (Guiltek) installiert sein, weil Name und Nummer verschieden sind. Aktivieren Sie aber nicht beide gleichzeitig, sonst werden Kunden doppelt gemahnt.

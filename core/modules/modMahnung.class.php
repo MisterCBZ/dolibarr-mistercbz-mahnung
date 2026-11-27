@@ -78,9 +78,9 @@ class modMahnung extends DolibarrModules
 		// $this->core_enabled = 1;
 
 		// Author
-		// Fork https://github.com/MisterCBZ/dolibarr-mahnnung initiated by Christoph Sareng <doli@vssi.de> of the module Relances (dunning) of Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances
+		// Fork https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung initiated by Christoph Sareng <doli@vssi.de> of the module Relances (dunning) of Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances
 		$this->editor_name = 'Christoph Sareng (fork of Relances, Guiltek)';
-		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mahnnung';		// Must be an external online web site: the project of the fork
+		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
 		$this->version = '1.0.10';

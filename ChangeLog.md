@@ -1,6 +1,6 @@
 # CHANGELOG MODULE MAHNUNG FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-Project: https://github.com/MisterCBZ/dolibarr-mahnnung
+Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
@@ -13,7 +13,7 @@ The history of the original module is kept in [docs/original-relances/ChangeLog.
 
 ## 1.0.9
 
-- Link to the project of the fork, https://github.com/MisterCBZ/dolibarr-mahnnung (editor URL of the module, README, ChangeLog), the references to Relances kept.
+- Link to the project of the fork, https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung (editor URL of the module, README, ChangeLog), the references to Relances kept.
 
 ## 1.0.8
 
