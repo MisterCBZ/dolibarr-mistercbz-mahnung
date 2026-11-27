@@ -141,8 +141,8 @@ jobs:
         run: |
           # A release made on github.com with its tag gets the zip; else the release is made here
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip INSTALL.md --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Mahnung $VERSION" \
-              --notes "Install: Home > Setup > Modules > Deploy/install external app/module, then send module_mahnung-$VERSION.zip. Changes: see ChangeLog.md."
+            gh release create "$GITHUB_REF_NAME" dist/*.zip INSTALL.md --title "Mahnung $VERSION" \
+              --notes "Installation: siehe INSTALL.md. Kurz: Start > Einstellungen > Module > Externes Modul installieren, module_mahnung-$VERSION.zip hochladen, Modul Mahnung aktivieren. Änderungen: ChangeLog.md."
           fi

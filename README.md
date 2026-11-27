@@ -83,6 +83,8 @@ Bei der Aktivierung werden drei Vorlagen in Deutsch, Englisch und Französisch a
 
 ## Installation
 
+Ausführliche Schritt-für-Schritt-Anleitung (Einrichtung, automatischer Versand, Update, Deinstallation, Fehlersuche): **[INSTALL.md](INSTALL.md)**. Kurzfassung:
+
 1. Die ZIP-Datei `module_mahnung-1.0.10.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
 2. Das Modul **Mahnung** (Finanzmodule) aktivieren und den Benutzern die Rechte geben.
 3. Für den automatischen Versand den Job „Mahnungen für offene Kundenrechnungen versenden“ unter **Start > Admin-Tools > Geplante Jobs** aktivieren. Den Erinnerungsjob von Dolibarr (`sendEmailsRemindersOnInvoiceDueDate`) deaktiviert lassen.
