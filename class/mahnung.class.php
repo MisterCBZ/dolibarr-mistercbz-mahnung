@@ -209,8 +209,8 @@ class Mahnung
 			'byhand' => (int) ($level['byhand'] ?? 0),
 			'joinnotice' => (int) ($level['joinnotice'] ?? 0),
 			'fk_email_template' => (int) $level['fk_email_template'],
-			'fee' => (float) price2num(max(0.0, (float) ($level['fee'] ?? 0)), 'MT'),			// Dunning fee of a company at this level
-			'fee_private' => (float) price2num(max(0.0, (float) ($level['fee_private'] ?? 0)), 'MT'),	// Dunning fee of a private customer at this level
+			'fee' => (string) (float) price2num(max(0.0, (float) ($level['fee'] ?? 0)), 'MT'),			// Dunning fee of a company at this level, a dot as decimal separator
+			'fee_private' => (string) (float) price2num(max(0.0, (float) ($level['fee_private'] ?? 0)), 'MT'),	// Dunning fee of a private customer at this level
 			'active' => (int) $level['active'],
 		);
 		$this->levelcache = null;
@@ -1447,8 +1447,8 @@ class Mahnung
 		}
 		$dates = array_values(array_unique($dates));
 		sort($dates);
-		/** @var array<int,array{from:int,to:int,base:float,days:int,amount:float}> $segments */
 		$segments = array();
+		$current = null;	// Period being built: its end moves while the amount stays the same
 		$nbdates = count($dates);
 		for ($i = 0; $i < $nbdates - 1; $i++) {
 			$start = (int) $dates[$i];
@@ -1461,24 +1461,36 @@ class Mahnung
 				$base -= ($payment[0] <= $start ? $payment[1] : 0.0);
 			}
 			$base = (float) price2num(max(0.0, $base), 'MT');
-			$last = count($segments) - 1;
+			if ($current !== null && ($base <= 0 || $current['to'] != $start || abs($current['base'] - $base) >= 0.005)) {
+				$segments[] = $current;
+				$current = null;
+			}
 			if ($base <= 0) {
 				continue;
 			}
-			if ($last >= 0 && $segments[$last]['to'] == $start && abs($segments[$last]['base'] - $base) < 0.005) {	// Same amount: one period
-				$segments[$last]['to'] = $end;
-			} else {
-				$segments[] = array('from' => $start, 'to' => $end, 'base' => $base, 'days' => 0, 'amount' => 0.0);
+			if ($current === null) {
+				$current = array('from' => $start, 'to' => $end, 'base' => $base, 'days' => 0, 'amount' => 0.0);
+			} else {	// Same amount: one period
+				$current['to'] = $end;
 			}
+		}
+		if ($current !== null) {
+			$segments[] = $current;
 		}
 		foreach ($segments as $key => $segment) {
 			$segments[$key]['days'] = (int) round(($segment['to'] - $segment['from']) / 86400);	// A day lasts 23 or 25 hours at a clock change
 			$segments[$key]['amount'] = (float) price2num($segment['base'] * $rate / 100 * $segments[$key]['days'] / 365, 'MT');
 		}
 
-		return array_values(array_filter($segments, function (array $segment) {
+		/**
+		 * @param array{from:int,to:int,base:float,days:int,amount:float} $segment	Period
+		 * @return bool																True if at least one day
+		 */
+		$withdays = function (array $segment) {
 			return $segment['days'] > 0;
-		}));
+		};
+
+		return array_values(array_filter($segments, $withdays));
 	}
 
 	/**
@@ -1509,9 +1521,15 @@ class Mahnung
 				$detail['fees'][] = array('date' => (int) $event[1], 'level' => (string) $levels[$event[0]]->label, 'amount' => $fee);
 			}
 		}
-		usort($detail['fees'], function (array $a, array $b) {
+		/**
+		 * @param array{date:int,level:string,amount:float} $a	Fee
+		 * @param array{date:int,level:string,amount:float} $b	Fee
+		 * @return int											Order by date
+		 */
+		$bydate = function (array $a, array $b) {
 			return $a['date'] <=> $b['date'];
-		});
+		};
+		usort($detail['fees'], $bydate);
 		if ($detail['rate'] > 0 && $this->isInterestDue(array_column($events, 0), $levels) && ($until != 'lastreminder' || $lastreminder)) {
 			$dues = (isset($row->dues) ? $row->dues : array(array($row->refdate, (float) $row->remain)));
 			$detail['interest'] = $this->computeInterestSegments($dues, $row->payments ?? array(), $end, $detail['rate']);
