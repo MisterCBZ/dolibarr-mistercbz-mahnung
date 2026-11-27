@@ -5,6 +5,12 @@ Project: https://github.com/MisterCBZ/dolibarr-mahnnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.0.10
+
+- Fix: the line of a period of interest of the invoice of the penalties lost its rate (6 parameters, the translation takes 5): the period is one parameter.
+- Checks of phpcs and phan: SQL parameters sanitized in the query, types of the closures, no function call in a loop test.
+- Test of the descriptor for the fork; title of the GitHub release.
+
 ## 1.0.9
 
 - Link to the project of the fork, https://github.com/MisterCBZ/dolibarr-mahnnung (editor URL of the module, README, ChangeLog), the references to Relances kept.

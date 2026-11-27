@@ -479,11 +479,11 @@ class Mahnung
 		if (empty($rows)) {
 			return 0;
 		}
-		$in = $this->db->sanitize(implode(',', array_map('intval', array_keys($rows))));
+		$in = implode(',', array_map('intval', array_keys($rows)));
 		if (isModEnabled('installments')) {
 			$sql = "SELECT s.fk_element, l.date_due, l.amount FROM ".$this->db->prefix()."installments_line as l";
 			$sql .= " INNER JOIN ".$this->db->prefix()."installments_schedule as s ON s.rowid = l.fk_schedule";
-			$sql .= " WHERE s.element = 'facture' AND s.billing = 0 AND l.status <> 9 AND s.fk_element IN (".$in.")";
+			$sql .= " WHERE s.element = 'facture' AND s.billing = 0 AND l.status <> 9 AND s.fk_element IN (".$this->db->sanitize($in).")";
 			$sql .= $this->db->order('s.fk_element,l.date_due,l.rang,l.rowid', 'ASC,ASC,ASC,ASC');
 			$resql = $this->db->query($sql);
 			if (!$resql) {
@@ -505,10 +505,10 @@ class Mahnung
 			}
 		}
 		$sql = "SELECT pf.fk_facture as id, p.datep as datep, pf.amount as amount FROM ".$this->db->prefix()."paiement_facture as pf";
-		$sql .= " INNER JOIN ".$this->db->prefix()."paiement as p ON p.rowid = pf.fk_paiement WHERE pf.fk_facture IN (".$in.")";
+		$sql .= " INNER JOIN ".$this->db->prefix()."paiement as p ON p.rowid = pf.fk_paiement WHERE pf.fk_facture IN (".$this->db->sanitize($in).")";
 		$sql2 = "SELECT rc.fk_facture as id, rc.datec as datep, rc.amount_ttc as amount FROM ".$this->db->prefix()."societe_remise_except as rc";
 		$sql2 .= " INNER JOIN ".$this->db->prefix()."facture as fs ON fs.rowid = rc.fk_facture_source";
-		$sql2 .= " WHERE rc.fk_facture IN (".$in.") AND fs.type IN (".$this->db->sanitize(Facture::TYPE_STANDARD.", ".Facture::TYPE_CREDIT_NOTE.", ".Facture::TYPE_SITUATION.", ".Facture::TYPE_DEPOSIT).")";
+		$sql2 .= " WHERE rc.fk_facture IN (".$this->db->sanitize($in).") AND fs.type IN (".$this->db->sanitize(Facture::TYPE_STANDARD.", ".Facture::TYPE_CREDIT_NOTE.", ".Facture::TYPE_SITUATION.", ".Facture::TYPE_DEPOSIT).")";
 		foreach (array($sql, $sql2) as $query) {
 			$resql = $this->db->query($query);
 			if (!$resql) {
@@ -1447,26 +1447,28 @@ class Mahnung
 		}
 		$dates = array_values(array_unique($dates));
 		sort($dates);
+		/** @var array<int,array{from:int,to:int,base:float,days:int,amount:float}> $segments */
 		$segments = array();
-		for ($i = 0; $i < count($dates) - 1; $i++) {
-			$from = $dates[$i];
-			$to = $dates[$i + 1];
+		$nbdates = count($dates);
+		for ($i = 0; $i < $nbdates - 1; $i++) {
+			$start = (int) $dates[$i];
+			$end = (int) $dates[$i + 1];
 			$base = 0.0;
 			foreach ($dues as $due) {
-				$base += ($due[0] <= $from ? $due[1] : 0.0);
+				$base += ($due[0] <= $start ? $due[1] : 0.0);
 			}
 			foreach ($payments as $payment) {
-				$base -= ($payment[0] <= $from ? $payment[1] : 0.0);
+				$base -= ($payment[0] <= $start ? $payment[1] : 0.0);
 			}
 			$base = (float) price2num(max(0.0, $base), 'MT');
 			$last = count($segments) - 1;
 			if ($base <= 0) {
 				continue;
 			}
-			if ($last >= 0 && $segments[$last]['to'] == $from && abs($segments[$last]['base'] - $base) < 0.005) {	// Same amount: one period
-				$segments[$last]['to'] = $to;
+			if ($last >= 0 && $segments[$last]['to'] == $start && abs($segments[$last]['base'] - $base) < 0.005) {	// Same amount: one period
+				$segments[$last]['to'] = $end;
 			} else {
-				$segments[] = array('from' => $from, 'to' => $to, 'base' => $base, 'days' => 0, 'amount' => 0.0);
+				$segments[] = array('from' => $start, 'to' => $end, 'base' => $base, 'days' => 0, 'amount' => 0.0);
 			}
 		}
 		foreach ($segments as $key => $segment) {
@@ -1474,7 +1476,7 @@ class Mahnung
 			$segments[$key]['amount'] = (float) price2num($segment['base'] * $rate / 100 * $segments[$key]['days'] / 365, 'MT');
 		}
 
-		return array_values(array_filter($segments, function ($segment) {
+		return array_values(array_filter($segments, function (array $segment) {
 			return $segment['days'] > 0;
 		}));
 	}
@@ -1507,7 +1509,7 @@ class Mahnung
 				$detail['fees'][] = array('date' => (int) $event[1], 'level' => (string) $levels[$event[0]]->label, 'amount' => $fee);
 			}
 		}
-		usort($detail['fees'], function ($a, $b) {
+		usort($detail['fees'], function (array $a, array $b) {
 			return $a['date'] <=> $b['date'];
 		});
 		if ($detail['rate'] > 0 && $this->isInterestDue(array_column($events, 0), $levels) && ($until != 'lastreminder' || $lastreminder)) {
@@ -2113,8 +2115,10 @@ class Mahnung
 
 		$lines = array();
 		foreach ($detail['interest'] as $segment) {
+			// Translate takes 5 parameters at most: the period as one
+			$period = dol_print_date($segment['from'], 'day', 'tzserver', $langs).' - '.dol_print_date($segment['to'], 'day', 'tzserver', $langs);
 			$lines[] = array($langs->transnoentities('MahnungInterestPeriodLine', $row->ref, price($segment['base'], 0, $langs, 1, -1, 'MT', $conf->currency),
-				dol_print_date($segment['from'], 'day', 'tzserver', $langs), dol_print_date($segment['to'], 'day', 'tzserver', $langs), (string) $segment['days'], price($detail['rate'])), $segment['amount']);
+				$period, (string) $segment['days'], price($detail['rate'])), $segment['amount']);
 		}
 		foreach ($detail['fees'] as $fee) {
 			$lines[] = array($langs->transnoentities('MahnungFeeItemLine', $row->ref, $fee['level'], dol_print_date($fee['date'], 'day', 'tzserver', $langs)), $fee['amount']);
