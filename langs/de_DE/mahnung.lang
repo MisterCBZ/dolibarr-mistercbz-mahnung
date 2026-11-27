@@ -1,2 +1,230 @@
+# Translation file - Deutsch
+# Modul Mahnung, https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
+# Fork von Christoph Sareng <doli@vssi.de> des Moduls Relances von Guiltek (Maxime DION), https://github.com/guiltekmdion/dolibarr-relances
 
+#
+# Generic
+#
+ModuleMahnungName=Mahnung
+ModuleMahnungDesc=Mahnwesen für offene Kundenrechnungen in Stufen, mit Mahngebühren und Verzugszinsen (Fork von Relances, Guiltek)
+
+#
+# Admin page
+#
+MahnungSetup=Einstellungen Mahnung
+
+#
+# About page
+#
+MahnungAbout=Über Mahnung
+MahnungAboutPage=Über das Modul Mahnung
+
+#
+# Mahnung
+#
+Mahnung=Mahnungen
+MahnungJob=Mahnungen für offene Kundenrechnungen versenden
+MahnungJobComment=Versendet die nächste Mahnstufe offener Kundenrechnungen (siehe Rechnungen > Mahnungen)
+MahnungLevels=Mahnstufen
+MahnungNbDays=Tage nach Fälligkeit
+MahnungNbDaysHelp=Ein negativer Wert versendet die Erinnerung vor dem Fälligkeitsdatum
+MahnungRecipient=Empfänger (Kontaktart, sonst E-Mail des Geschäftspartners)
+MahnungPerCustomer=Eine E-Mail pro Kunde
+MahnungExcludedCategory=Kunden mit diesem Schlagwort/dieser Kategorie werden nie gemahnt
+MahnungCoreJobEnabled=Der geplante Job %s ist aktiv: Deaktivieren Sie ihn, sonst werden Erinnerungen doppelt versendet.
+MahnungErrorSameDays=Zwei Stufen können nicht dieselbe Anzahl Tage haben. Um die Tage zweier Stufen zu tauschen, speichern Sie zuerst eine davon mit einer freien Anzahl Tage.
+MahnungKeysHelp=Platzhalter für die E-Mail-Vorlagen der Stufen: __MAHNUNG_LEVEL__ (Name der Stufe), __MAHNUNG_DAYS_LATE__ (Verzugstage der ältesten Rechnung), __MAHNUNG_INVOICES__ (Tabelle der Rechnungen der E-Mail, mit Zahlungslinks, wenn Online-Zahlung eingerichtet ist), __MAHNUNG_TOTAL_REMAIN__ (offener Gesamtbetrag), __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__ und __MAHNUNG_PENALTIES_TEXT__ (Verzugszinsen, Mahngebühren einschließlich der Gebühr der versendeten Stufe, Gesamtbetrag damit, und ein Satz dazu, leer wenn nichts anfällt). Übliche Platzhalter wie __REF__ oder __ONLINE_PAYMENT_URL__ funktionieren auch, aber in einer E-Mail mit mehreren Rechnungen beschreiben nur die __MAHNUNG_*__-Platzhalter alle Rechnungen.
+MahnungLevelReached=Erreichte Stufe
+MahnungNextReminder=Nächste Mahnung
+MahnungByHand=manuell
+MahnungByHandHelp=Der geplante Job versendet diese Stufe nie: Die Mahnung wartet in der Liste der zu mahnenden Kunden, bis ein Benutzer sie prüft und versendet
+MahnungCustomersToRemind=Zu mahnende Kunden
+MahnungNotReminded=Diese Rechnung wird nicht gemahnt.
+ConfirmMahnungRemindNow=Mahnung %s an %s versenden?
+MahnungSendSummary=Eine E-Mail pro Kunde versenden
+MahnungInstallmentOf=Rate vom %s
+MahnungInstallment=Gemahnte Rate (Zahlungsplan)
+MahnungPromise=Zahlungszusage
+MahnungConfirmMassAction=Diese Aktion auf %s ausgewählte(n) Kunden anwenden?
+MahnungPromiseLabel=Zahlung zugesagt für %s
+MahnungEventLabel=Mahnstufe "%s" per E-Mail versendet
+MahnungEmailsSent=%s E-Mail(s) für %s Rechnung(en) versendet
+MahnungErrorNotRecorded=Die E-Mail wurde versendet, aber ihr Ereignis nicht gespeichert (%s): Diese Mahnung könnte erneut versendet werden
+Permission230811=Mahnungen offener Rechnungen lesen
+Permission230812=Mahnungen versenden, Zahlungszusagen erfassen
+MahnungDefaultLevelCourtesy=Zahlungserinnerung
+MahnungDefaultLevelReminder=Mahnung
+MahnungDefaultLevelNotice=Letzte Mahnung
+MahnungPenaltyRate=Jahreszinssatz Verzugszinsen, Firmenkunden (%)
+MahnungPenaltyRateHelp=Jahreszinssatz, der für jeden Verzugstag seit Fälligkeit auf den offenen Betrag berechnet wird (Deutschland, Geschäftsverkehr: Basiszinssatz + 9 Prozentpunkte, § 288 Abs. 2 BGB; der Basiszinssatz ändert sich halbjährlich, bitte selbst anpassen). Leer = keine Zinsen. Die Zinsen werden ab der unten gewählten Mahnstufe verlangt und dann ab Fälligkeit berechnet. Kunden mit dem Schlagwort unten zahlen nie Zinsen.
+MahnungPenaltyRatePrivate=Jahreszinssatz Verzugszinsen, Privatkunden (%)
+MahnungPenaltyRatePrivateHelp=Zinssatz für Kunden, die Dolibarr nicht als Firma erkennt (keine USt-IdNr. und keine Firmen-ID), in Deutschland z. B. Basiszinssatz + 5 Prozentpunkte (§ 288 Abs. 1 BGB). Leer = Zinssatz der Firmenkunden.
+MahnungInterestLevel=Verzugszinsen ab Mahnstufe
+MahnungInterestLevelHelp=Die Zinsen werden verlangt, sobald diese Stufe (oder eine spätere) versendet ist, und ab dem Fälligkeitsdatum der Rechnung berechnet. „Ab Fälligkeit“ = unabhängig von der Stufe.
+MahnungInterestFromDueDate=Ab Fälligkeit (unabhängig von der Stufe)
+MahnungLevelDays=%s Tage
+MahnungFee=Gebühr Firmen
+MahnungFeeHelp=Mahngebühr, die beim Versand dieser Stufe an einen Firmenkunden berechnet wird. Die Gebühren werden addiert: Jede versendete Mahnung fügt die Gebühr ihrer Stufe hinzu. Leer = keine Gebühr.
+MahnungFeePrivate=Gebühr Privat
+MahnungFeePrivateHelp=Mahngebühr, die beim Versand dieser Stufe an einen Privatkunden (nicht als Firma erkannt) berechnet wird. Gegenüber Verbrauchern sind in Deutschland nur die tatsächlichen Kosten zulässig. Leer = keine Gebühr.
+MahnungNoPenaltyCategory=Kunden mit diesem Schlagwort/dieser Kategorie zahlen nie Zinsen oder Mahngebühren
+MahnungPenalties=Verzugszinsen
+MahnungFees=Mahngebühren
+MahnungFeesNb=%s Mahnung(en) mit Gebühr
+MahnungPenaltiesDays=%s Tage Verzug
+MahnungPenaltiesTextPenalties=Verzugszinsen in Höhe von %s (Jahreszinssatz %s %%)
+MahnungPenaltiesTextFees=Mahngebühren in Höhe von %s
+MahnungPenaltiesText=Zusätzlich sind bis heute %s angefallen, die wir Ihnen nach Abschluss gesondert in Rechnung stellen. Gesamtbetrag einschließlich Zinsen und Gebühren: %s.
+MahnungCreatePenaltyInvoice=Rechnung über Zinsen und Gebühren erstellen
+MahnungPenaltyInvoiceEvent=Rechnung über Zinsen und Gebühren %s erstellt
+MahnungPenaltyInvoiceExists=Die Rechnung über Zinsen und Gebühren zu dieser Rechnung existiert bereits
+MahnungNoPenalty=Für diese Rechnung fallen keine Zinsen oder Gebühren an
+MahnungKeyLevel=Name der Mahnstufe
+MahnungKeyDaysLate=Verzugstage der ältesten Rechnung
+MahnungKeyInvoices=Tabelle der offenen Rechnungen, mit Zahlungslinks, wenn Online-Zahlung eingerichtet ist
+MahnungKeyTotalRemain=Offener Gesamtbetrag
+MahnungKeyPenalties=Verzugszinsen
+MahnungKeyFees=Mahngebühren (inkl. Gebühr der versendeten Stufe)
+MahnungKeyTotalWithPenalties=Gesamtbetrag mit Zinsen und Gebühren
+MahnungKeyPenaltiesText=Satz zu Zinsen und Gebühren, leer wenn keine
+MahnungJoinNotice=PDF anhängen
+MahnungJoinNoticeHelp=Hängt der E-Mail das Mahnschreiben zu den Rechnungen der E-Mail (mit Zinsen, Gebühren und Bankverbindung) oder den Kontoauszug des Kunden (alle offenen Rechnungen nach Alter) an. Das Dokument wird auch im Reiter Dokumente des Kunden abgelegt. Oder je Rechnung das Mahnschreiben der Stufe (PDF-Vorlage, abgelegt bei der Rechnung) zusammen mit der Rechnung.
+MahnungPromiseAmount=Zugesagter Betrag
+MahnungPromiseKept=eingehalten
+MahnungPromiseNotkept=nicht eingehalten
+MahnungPromisePending=ausstehend
+MahnungNoticeModel=Mahnschreiben (Modul Mahnung): die überfälligen Rechnungen des Kunden, Zinsen und Gebühren
+MahnungNoticeNoLateInvoice=Dieser Kunde hat keine überfällige Rechnung
+MahnungNoticeFile=mahnung
+MahnungNoticeSubject=Mahnung
+MahnungNoticeIntro=Sehr geehrte Damen und Herren,<br><br>trotz unserer bisherigen Erinnerungen sind die folgenden Rechnungen weiterhin offen:
+MahnungNoticeTotal=Offener Rechnungsbetrag: %s.
+MahnungNoticeBody=Wir fordern Sie hiermit auf, den Betrag von %s innerhalb von 8 Tagen nach Erhalt dieses Schreibens zu begleichen. Andernfalls werden wir ohne weitere Ankündigung rechtliche Schritte einleiten.
+MahnungNoticeClosing=Mit freundlichen Grüßen
+MahnungAgingNotDue=Nicht fällig
+MahnungAging30=1-30 Tage überfällig
+MahnungAging60=31-60 Tage überfällig
+MahnungAging90=61-90 Tage überfällig
+MahnungAgingMore=Über 90 Tage überfällig
+MahnungStatementModel=Kontoauszug (Modul Mahnung): alle offenen Rechnungen des Kunden nach Alter
+MahnungStatementNoInvoice=Dieser Kunde hat keine offene Rechnung
+MahnungStatementFile=kontoauszug
+MahnungStatementSubject=Kontoauszug
+MahnungStatementIntro=Sehr geehrte Damen und Herren,<br><br>anbei der Auszug Ihres Kundenkontos mit den noch offenen Rechnungen.
+MahnungStatementClosing=Bitte prüfen Sie ihn und teilen Sie uns eventuelle Abweichungen mit.<br><br>Mit freundlichen Grüßen
+MahnungPenaltiesColumn=Zinsen und Gebühren
+MahnungStatistics=Statistik
+MahnungStatsHelp=Im Jahr versendete Mahnungen nach Monat. Bezahlt innerhalb 30 Tagen: Zahlungen, die höchstens 30 Tage nach einer Mahnung eingegangen sind, einmal für die letzte Mahnung davor gezählt. Durchschnittliche Tage: von der ersten Mahnung einer Rechnung bis zu ihrer vollständigen Zahlung (Anzahl vollständig bezahlter Rechnungen in Klammern).
+MahnungStatsByMonth=Mahnungen nach Monat
+MahnungStatsReminders=Versendete Mahnungen
+MahnungStatsInvoices=Gemahnte Rechnungen
+MahnungStatsPaid30=Bezahlt innerhalb 30 Tagen
+MahnungStatsDelay=Durchschnittliche Tage bis zur vollständigen Zahlung
+MahnungStatsByLevel=Nach Stufe
+MahnungTemplateType=Mahnungen (Modul Mahnung)
+MahnungErrorNoPdf=das PDF der Rechnung wurde nicht gefunden (%s): Die E-Mail wurde ohne es versendet
+MahnungDaysLate=Verzugstage
+MahnungPayOnline=Klicken Sie auf eine Rechnungsnummer, um online zu bezahlen.
+MahnungDirectDebitInProgress=(Lastschrift in Bearbeitung)
+MahnungDirectDebitNoTransfer=Rechnungen mit laufender Lastschrift werden von der Bank eingezogen: bitte nicht überweisen.
+MahnungErrorInstallments=Die Zahlungspläne (Modul Payment schedules) können nicht gelesen werden, es wird nicht gemahnt: %s
+MahnungNoticeIntroFirst=Sehr geehrte Damen und Herren,<br><br>die folgenden Rechnungen sind noch offen:
+MahnungCreditAvailable=Ihnen zustehende Gutschriften und Rabatte, die Sie von Ihrer Zahlung abziehen können: %s.
+MahnungCreditNotesOpen=%s noch nicht verrechnete Gutschrift(en) zu Ihren Gunsten.
+MahnungCustomerCredit=Verfügbare Rabatte des Kunden: %s.
+MahnungCustomerCreditNotes=%s freigegebene Gutschrift(en), noch nicht in Rabatt umgewandelt: vor dem Mahnen prüfen.
+MahnungExcludeCustomer=Kunden vom Mahnwesen ausschließen
+MahnungConfirmMassSend=Die fälligen Mahnungen für %s Rechnung(en), insgesamt %s, an %s ausgewählte(n) Kunden versenden? Manuell zu versendende Stufen (letzte Mahnung) werden ausgelassen: Versenden Sie diese im Reiter Mahnungen der Rechnung.
+MahnungConfirmMassPromise=Eine Zahlungszusage für alle Rechnungen von %s ausgewählten Kunden erfassen?
+MahnungConfirmMassExclude=%s ausgewählte(n) Kunden vom Mahnwesen ausschließen? Keine ihrer Rechnungen wird mehr gemahnt, jetzt und künftig, bis das Schlagwort auf der Kundenkarte entfernt wird.
+MahnungJobDisabled=Der geplante Job des Moduls ist deaktiviert: Es wird nichts automatisch versendet, Mahnungen werden aus dieser Liste oder aus dem Reiter der Rechnungen versendet.
+MahnungAmountReminded=Gemahnter Betrag
+MahnungListHelp=Eine Arbeitsliste: nur Rechnungen im Mahnkreislauf (eine Stufe versendet, fällig oder zugesagt). Strittige Rechnungen, ausgeschlossene Kunden, laufende Lastschriften und Rechnungen vor ihrer ersten Stufe sind nicht enthalten: keine Offene-Posten-Liste aller Rechnungen.
+MahnungExcludedEvent=Kunde vom Mahnwesen ausgeschlossen (Schlagwort %s)
+MahnungAlsoInvoices=Dieselbe E-Mail enthält auch die Rechnungen %s.
+MahnungBeforeFirstRun=vor dem ersten Lauf des Jobs erreicht: manuell zu versenden
+MahnungJobOff=geplanter Job deaktiviert: manuell zu versenden
+MahnungOpenDispute=Streitfall eröffnen (keine Mahnungen mehr für diese Rechnung)
+MahnungReasonNotToPay=Für diese Rechnung gibt es nichts zu mahnen: Entwurf, bezahlt, aufgegeben, Gutschrift oder kein offener Betrag.
+MahnungReasonDispute=Zu dieser Rechnung ist ein Streitfall offen: Sie wird nicht gemahnt.
+MahnungCloseDispute=Streitfall schließen
+MahnungReasonDirectDebit=Ein Lastschriftauftrag wartet seit %s (%s Tage): Die Bank zieht den Betrag ein, keine Mahnung. Löschen Sie den Auftrag, falls er vergessen wurde.
+MahnungSeeDirectDebits=Lastschriftaufträge ansehen
+MahnungReasonExcluded=Der Kunde hat das Schlagwort %s: Er wird nie gemahnt. Entfernen Sie das Schlagwort auf seiner Karte, um ihn wieder zu mahnen.
+MahnungSeeCustomer=Kunden öffnen
+MahnungReasonNoLevel=Es ist keine Mahnstufe eingerichtet.
+MahnungTemplates=E-Mail-Vorlagen der Mahnungen
+MahnungTemplatesHelp=Das Modul versendet nur seine eigenen Vorlagen: die von ihm angelegten und die, die ein Administrator unten übernommen hat. Für einen Kunden mit Sprache wird die Vorlage des Moduls mit der Bezeichnung der Vorlage der Stufe in dieser Sprache versendet, sonst die Vorlage der Stufe. Um eine Sprache oder Vorlage hinzuzufügen: Legen Sie sie unter Start > Einstellungen > E-Mails > E-Mail-Vorlagen mit dem Typ "%s" an und übernehmen Sie sie hier. Eine von einem Benutzer angelegte Vorlage wird erst nach der Übernahme versendet: Niemand sonst kann den an Kunden versendeten Text ändern.
+MahnungTemplateSent=Vom Modul versendet
+MahnungTemplateOwner=angelegt von %s
+MahnungAdoptTemplate=Übernehmen
+MahnungTemplateNotAdoptable=Diese Vorlage kann nicht übernommen werden: Sie muss öffentlich sein, den Typ des Moduls haben und noch nicht übernommen sein.
+MahnungTemplateNotModule=Diese Vorlage ist keine Vorlage des Moduls: Sie wird nie versendet. Wählen Sie eine Vorlage des Moduls oder übernehmen Sie diese in der Liste der Vorlagen unten.
+MahnungRecordReminder=Bereits versendete Mahnung erfassen
+MahnungRecordReminderHelp=Eine außerhalb des Moduls versendete Mahnung (von Hand, telefonisch, per Post): Es wird nichts versendet, die Mahnungen gehen mit der nächsten Stufe weiter. Die Gebühr der Stufe wird gezählt.
+MahnungRecordedLabel=Mahnstufe "%s" außerhalb des Moduls versendet
+MahnungAlreadyRecorded=Diese Stufe ist für diese Rechnung bereits erfasst
+MahnungRecordCall=Telefonat erfassen
+MahnungRecordCallHelp=Ein Anruf beim Kunden: Er erscheint im Verlauf und im Kalender, die Mahnstufe ändert sich nicht.
+MahnungClosing=Abschluss: Aufstellung Zinsen und Gebühren
+MahnungInterestPeriod=Verzugszinsen auf %s (%s Tage, %s %% p.a.)
+MahnungFeeItem=Mahngebühr: %s
+MahnungInterestUntilDate=Zinsen bis %s
+MahnungTotalUntilLastReminder=Gesamt mit Zinsen nur bis zur letzten Mahnung (%s)
+MahnungInterestUntil=Zinsen berechnen bis
+MahnungUntilToday=heute (%s): gesamt %s
+MahnungUntilLastReminder=zur letzten Mahnung (%s): gesamt %s
+MahnungConfirmPenaltyInvoiceChoose=Eine Rechnung im Entwurf über die Verzugszinsen und Mahngebühren dieser Rechnung erstellen, mit einer Position je Zinszeitraum und je Mahnung? Die Zinsen enden spätestens mit der vollständigen Zahlung.
+MahnungInterestPeriodLine=Verzugszinsen zu Rechnung %s: %s, Zeitraum %s (%s Tage, %s %% p.a.)
+MahnungFeeItemLine=Mahngebühr zu Rechnung %s: %s vom %s
+MahnungPenaltyInvoiceNote=Verzugszinsen und Mahngebühren zu Rechnung %s. Zinsen berechnet bis %s.
+MahnungOpenInvoices=Offene Posten
+MahnungDaysSinceDue=Tage seit Fälligkeit
+MahnungOnlyLate=nur überfällige
+MahnungNoLevel=noch keine Mahnstufe
+MahnungNotDueYet=Noch nicht fällig: Tage bis zur Fälligkeit
+MahnungOpenListHelp=Alle offenen Kundenrechnungen, auch vor der ersten Mahnstufe, mit Streitfall, von ausgeschlossenen Kunden oder per Lastschrift. Tage seit Fälligkeit: ab dem Fälligkeitsdatum, bei Zahlungsplänen ab der ältesten offenen Rate, negativ vor der Fälligkeit. Zinsen und Gebühren: Stand heute.
+
+# PDF of the reminder of an invoice (clone of sponge)
+MahnungPdfSpongeModel=Mahnschreiben zu einer Rechnung (Modul Mahnung), auf Basis der Rechnungsvorlage Sponge
+MahnungPdfNoLevel=Für diese Rechnung wurde noch keine Mahnstufe versendet
+MahnungPdfDate=Datum der Mahnung
+MahnungPdfTotalToPay=Zu zahlender Gesamtbetrag
+MahnungPdfQrPay=Mit Banking-App scannen und den Gesamtbetrag überweisen
+MahnungPdfIntroDefault=Sehr geehrte Damen und Herren,<br><br>bei Durchsicht unserer Buchhaltung haben wir festgestellt, dass die folgende Rechnung noch nicht vollständig bezahlt ist:
+MahnungPdfClosingDefault=Bitte überweisen Sie den Betrag von __MAHNUNG_TOTAL_WITH_PENALTIES__ umgehend auf das unten angegebene Konto. Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.<br><br>Mit freundlichen Grüßen<br>__MYCOMPANY_NAME__
+MahnungPrintPdf=Mahnung drucken
+MahnungPrintNoLevel=Erst nach dem Versand einer Mahnstufe möglich
+MahnungPrintPdfMass=Mahnungen drucken (PDF)
+MahnungPrintFile=Mahnungen
+MahnungJoinPdf=Mahnschreiben je Rechnung + Rechnung
+MahnungPdfSetup=PDF-Vorlage
+MahnungPdfTexts=PDF-Texte
+MahnungPdfSetupHelp=Logo, Absender- und Empfängerrahmen, Schrift, Ränder und Farben kommen aus den Einstellungen %s von Dolibarr, wie bei den Rechnungen.
+MahnungPdfOptionHideDatef=Rechnungsdatum ausblenden
+MahnungPdfOptionHideDaysLate=Spalte Verzugstage ausblenden
+MahnungPdfOptionHidePaid=Spalte Bereits bezahlt ausblenden
+MahnungPdfOptionHidePenaltyDetail=Aufstellung der Zinszeiträume und Mahngebühren ausblenden
+MahnungPdfOptionHideBank=Bankverbindung ausblenden
+MahnungPdfOptionEpcQr=EPC-QR-Code (GiroCode) mit dem Gesamtbetrag
+MahnungPdfOptionEpcQrHelp=Nur in Euro, bei Zahlung per Überweisung und mit einem Bankkonto an der Rechnung oder in den Einstellungen der Rechnungen.
+MahnungPdfOptionFreeText=Freitext in der Fußzeile
+MahnungPdfOptionFreeTextHelp=Leer: der Freitext der Rechnungen. Platzhalter wie in den Rechnungen.
+MahnungPdfOptionWatermark=Wasserzeichen
+MahnungPdfTextSource=Texte des PDF
+MahnungPdfTextSourceOwn=Eigene PDF-Texte der Stufe
+MahnungPdfTextSourceTemplate=Betreff und Text der E-Mail-Vorlage
+MahnungPdfTextNew=Neue Texte
+MahnungPdfTextEdit=Texte bearbeiten
+MahnungPdfTextLangHelp=Sprache des Kunden. Gesucht wird die Sprache des Kunden, dann dieselbe Sprache eines anderen Landes, dann „Alle Sprachen“, sonst die Standardtexte des Moduls. Firmen und Privatkunden erhalten denselben Text.
+MahnungPdfAllLanguages=Alle Sprachen
+MahnungPdfTitleHelp=Überschrift des Schreibens, leer: der Name der Stufe
+MahnungPdfIntro=Einleitung (vor der Rechnung)
+MahnungPdfClosing=Schluss (nach dem Gesamtbetrag)
+MahnungPdfNoText=Noch keine Texte: das PDF verwendet die Standardtexte des Moduls
+MahnungPdfKeysHelp=Platzhalter: __MAHNUNG_LEVEL__, __MAHNUNG_DATE__ (Datum der Mahnung), __MAHNUNG_DAYS_LATE__, __MAHNUNG_TOTAL_REMAIN__, __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__, __MAHNUNG_PENALTIES_TEXT__ und die üblichen Platzhalter der Rechnungen wie __REF__, __THIRDPARTY_NAME__ oder __MYCOMPANY_NAME__. Die Tabelle der Rechnung druckt das PDF selbst, __MAHNUNG_INVOICES__ bleibt dort leer.
+MahnungPdfEditorDisabled=Für Schriftart, Größe, Fettdruck und Farben das Modul „WYSIWYG-Editor“ (FCKeditor) aktivieren. Ohne das Modul werden die Texte als einfacher Text gespeichert.
+MahnungPrintCurrent=Aktuelle Stufe drucken (%s)
+MahnungPrintRaise=%s erfassen und drucken
+MahnungPrintedByPost=Per Post (gedruckt)
 MahnungGuide=Anleitung

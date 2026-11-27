@@ -7,7 +7,7 @@ The history of the original module is kept in [docs/original-relances/ChangeLog.
 
 ## 1.1.5
 
-- Guide of all the settings and of the use (German, docs/ANLEITUNG.md): menu Billing > Reminders > Guide, and the tab Guide of the setup.
+- Guide of all the settings and of the use (German, docs/ANLEITUNG.md, now in the zip): menu Billing > Reminders > Guide, and the tab Guide of the setup.
 
 ## 1.1.4
 

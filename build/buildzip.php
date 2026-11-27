@@ -40,6 +40,7 @@ $listOfModuleContent = [
 	'css',
 	'COPYING',
 	'core',
+	'docs',
 	'img',
 	'js',
 	'langs',

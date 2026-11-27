@@ -1,2 +1,232 @@
+# Translation file
 
+#
+# Generic
+#
+
+# Module label 'ModuleMahnungName'
+ModuleMahnungName= Mahnung
+# Module description 'ModuleMahnungDesc'
+ModuleMahnungDesc= Dunning of unpaid customer invoices by levels, with dunning fees and late interest (fork of Relances by Guiltek)
+
+#
+# Admin page
+#
+MahnungSetup= Mahnung setup
+
+#
+# About page
+#
+MahnungAbout= About Mahnung
+MahnungAboutPage= Mahnung about page
+
+
+#
+# Reminders
+#
+Mahnung=Reminders
+MahnungJob=Send reminders of unpaid customer invoices
+MahnungJobComment=Send the next reminder level of unpaid customer invoices (see Billing > Reminders)
+MahnungLevels=Reminder levels
+MahnungNbDays=Days after the due date
+MahnungNbDaysHelp=A negative value sends the reminder before the due date
+MahnungRecipient=Recipient (contact type, else email of the thirdparty)
+MahnungPerCustomer=One email per customer
+MahnungExcludedCategory=Customers of this tag/category are never reminded
+MahnungCoreJobEnabled=The scheduled job %s is enabled: disable it, or reminders would be sent twice.
+MahnungErrorSameDays=Two levels can not have the same number of days. To swap the days of two levels, save one with a free number of days first.
+MahnungKeysHelp=Keys for the email templates of the levels: __MAHNUNG_LEVEL__ (name of the level), __MAHNUNG_DAYS_LATE__ (days late of the oldest invoice), __MAHNUNG_INVOICES__ (table of the invoices of the email, with payment links when online payment is set up), __MAHNUNG_TOTAL_REMAIN__ (total remaining unpaid), __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__ and __MAHNUNG_PENALTIES_TEXT__ (late interest, dunning fees including the fee of the level sent, total with them, and a sentence about them, empty when nothing is due). Usual keys such as __REF__ or __ONLINE_PAYMENT_URL__ also work, but in an email with several invoices only the __MAHNUNG_*__ keys describe all of them.
+MahnungLevelReached=Level reached
+MahnungNextReminder=Next reminder
+MahnungByHand=by hand
+MahnungByHandHelp=The scheduled job never sends this level: the reminder waits in the list of the customers to remind, to be checked and sent by a user
+MahnungCustomersToRemind=Customers to remind
+MahnungNotReminded=This invoice is not reminded.
+ConfirmMahnungRemindNow=Send the reminder %s to %s ?
+MahnungSendSummary=Send one email per customer
+MahnungInstallmentOf=Installment of %s
+MahnungInstallment=Installment reminded (payment schedule)
+MahnungPromise=Payment promise
+MahnungConfirmMassAction=Apply this action to the %s selected customer(s) ?
+MahnungPromiseLabel=Payment promised for %s
+MahnungEventLabel=Reminder level "%s" sent by email
+MahnungEmailsSent=%s email(s) sent for %s invoice(s)
+MahnungErrorNotRecorded=The email was sent but its event was not recorded (%s): this reminder may be sent again
+Permission230811=Read reminders of unpaid invoices
+Permission230812=Send reminders, record payment promises
+MahnungDefaultLevelCourtesy=Payment reminder
+MahnungDefaultLevelReminder=Reminder
+MahnungDefaultLevelNotice=Final notice
+MahnungPenaltyRate=Annual rate of the late interest, companies (%)
+MahnungPenaltyRateHelp=Annual rate of the interest counted on the rest to pay for each day late since the due date (Germany: base rate + 9 points between companies, § 288 BGB). Empty = no interest. The interest starts once the level chosen below is reached, and is then counted from the due date. Customers of the tag below never owe it.
+MahnungNoPenaltyCategory=Customers of this tag/category never owe interest nor dunning fees
+MahnungPenalties=Late interest
+MahnungPenaltiesDays=%s days late
+MahnungPenaltiesTextPenalties=late interest of %s (annual rate of %s %%)
+MahnungPenaltiesText=In addition, %s have accrued to date, which we will invoice separately once the matter is closed. Total including interest and fees: %s.
+MahnungCreatePenaltyInvoice=Create the invoice of interest and fees
+MahnungPenaltyInvoiceEvent=Invoice of interest and fees %s created
+MahnungPenaltyInvoiceExists=The invoice of interest and fees of this invoice already exists
+MahnungNoPenalty=No interest nor fee is due for this invoice
+MahnungKeyLevel=Name of the reminder level
+MahnungKeyDaysLate=Days late of the oldest invoice
+MahnungKeyInvoices=Table of the unpaid invoices, with payment links when online payment is set up
+MahnungKeyTotalRemain=Total remaining to pay
+MahnungKeyPenalties=Late interest
+MahnungKeyTotalWithPenalties=Total to pay with interest and fees
+MahnungKeyPenaltiesText=Sentence about the interest and the fees, empty if none
+MahnungJoinNotice=PDF attached
+MahnungJoinNoticeHelp=Attach to the email the formal notice of the invoices of the email (with the interest and fees due and the bank details) or the statement of account of the customer (all its invoices to pay, by age). The document is also kept in the Documents tab of the customer. Or, for each invoice, the reminder of the level (PDF model, kept with the invoice) together with the invoice.
+MahnungPromiseAmount=Amount promised
+MahnungPromiseKept=kept
+MahnungPromiseNotkept=not kept
+MahnungPromisePending=pending
+MahnungNoticeModel=Formal notice to pay (module Mahnung): the late invoices of the customer, the interest and fees due
+MahnungNoticeNoLateInvoice=This customer has no late invoice
+MahnungNoticeFile=formal-notice
+MahnungNoticeSubject=Formal notice to pay
+MahnungNoticeIntro=Dear Sir or Madam,<br><br>Despite our previous reminders, the following invoices are still unpaid:
+MahnungNoticeTotal=Total remaining due: %s.
+MahnungNoticeBody=We hereby give you formal notice to pay the sum of %s within eight days of receipt of this letter. Failing that, we will have to start a debt recovery procedure without further notice.
+MahnungNoticeClosing=Yours faithfully,
+MahnungAgingNotDue=Not due
+MahnungAging30=1-30 days late
+MahnungAging60=31-60 days late
+MahnungAging90=61-90 days late
+MahnungAgingMore=Over 90 days late
+MahnungStatementModel=Statement of account (module Mahnung): all the invoices to pay of the customer, by age
+MahnungStatementNoInvoice=This customer has no invoice to pay
+MahnungStatementFile=statement
+MahnungStatementSubject=Statement of account
+MahnungStatementIntro=Dear Sir or Madam,<br><br>Here is the statement of your account: the invoices still to pay.
+MahnungStatementClosing=Thank you for checking it and telling us about any difference.<br><br>Yours faithfully,
+MahnungPenaltiesColumn=Interest and fees
+MahnungStatistics=Statistics
+MahnungStatsHelp=Reminders sent in the year, by month. Paid within 30 days: payments received at most 30 days after a reminder, counted once for the last reminder before them. Average days: from the first reminder of an invoice to its full payment (number of invoices fully paid in brackets).
+MahnungStatsByMonth=Reminders by month
+MahnungStatsReminders=Reminders sent
+MahnungStatsInvoices=Invoices reminded
+MahnungStatsPaid30=Paid within 30 days
+MahnungStatsDelay=Average days to full payment
+MahnungStatsByLevel=By level
+MahnungTemplateType=Dunning (module Mahnung)
+MahnungErrorNoPdf=the PDF of the invoice was not found (%s): the email was sent without it
+MahnungDaysLate=Days late
+MahnungPayOnline=Click a reference to pay it online.
+MahnungDirectDebitInProgress=(direct debit in progress)
+MahnungDirectDebitNoTransfer=The invoices with a direct debit in progress will be taken by the bank: do not pay them by transfer.
+MahnungErrorInstallments=The payment schedules (module Payment schedules) can not be read, nothing is reminded: %s
+MahnungNoticeIntroFirst=Dear Sir or Madam,<br><br>The following invoices are still unpaid:
+MahnungCreditAvailable=Credit notes and discounts available to you, to deduct from your payment: %s.
+MahnungCreditNotesOpen=%s credit note(s) in your favour not used yet.
+MahnungCustomerCredit=Discounts available to the customer: %s.
+MahnungCustomerCreditNotes=%s validated credit note(s) not converted into a discount yet: check before reminding.
+MahnungExcludeCustomer=Exclude the customer from the reminders
+MahnungConfirmMassSend=Send the due reminders of %s invoice(s), %s in total, to the %s selected customer(s) ? The levels to send by hand (formal notice) are left out: send them from the tab Reminders of the invoice.
+MahnungConfirmMassPromise=Record a payment promise on all the invoices of the %s selected customer(s) ?
+MahnungConfirmMassExclude=Exclude the %s selected customer(s) from the reminders ? All their invoices, now and later, will no longer be reminded, until the tag is removed from their card.
+MahnungJobDisabled=The scheduled job of the module is disabled: nothing is sent automatically, the reminders are sent from this list or from the tab of the invoices.
+MahnungAmountReminded=Amount reminded
+MahnungListHelp=A list of the work to do: only the invoices in the circuit of the reminders (a level sent, due, or promised). Disputed invoices, excluded customers, direct debits in progress and invoices that have not reached their first level are not in it: it is not an aged balance of all the invoices to pay.
+MahnungExcludedEvent=Customer excluded from the reminders (tag %s)
+MahnungAlsoInvoices=The same email also contains the invoices %s.
+MahnungBeforeFirstRun=reached before the first run of the job: to send by hand
+MahnungJobOff=scheduled job disabled: to send by hand
+MahnungOpenDispute=Open a dispute (no more reminders for this invoice)
+MahnungReasonNotToPay=This invoice has nothing to remind: draft, paid, abandoned, credit note, or nothing left to pay.
+MahnungReasonDispute=A dispute is open on this invoice: it is not reminded.
+MahnungCloseDispute=Close the dispute
+MahnungReasonDirectDebit=A direct debit request waits since %s (%s days): the bank takes the money, no reminder. Delete the request if it is forgotten.
+MahnungSeeDirectDebits=See the direct debit requests
+MahnungReasonExcluded=The customer has the tag %s: it is never reminded. Remove the tag on its card to remind it again.
+MahnungSeeCustomer=Open the customer
+MahnungReasonNoLevel=No reminder level is set up.
+MahnungTemplates=Email templates of the reminders
+MahnungTemplatesHelp=The module only sends its own templates: those it created, and those an administrator adopted below. For a customer with a language, it sends the template of the module with the label of the template of the level in this language, else the template of the level. To add a language or a template: create it in Home > Setup > Emails > Email templates with the type "%s", then adopt it here. A template created by a user is never sent before it is adopted: nobody else can change the text sent to the customers.
+MahnungTemplateSent=Sent by the module
+MahnungTemplateOwner=created by %s
+MahnungAdoptTemplate=Adopt
+MahnungTemplateNotAdoptable=This template can not be adopted: it must be public, of the type of the module, and not adopted yet.
+MahnungTemplateNotModule=This template is not a template of the module: it is never sent. Choose a template of the module, or adopt this one in the list of the templates below.
+MahnungRecordReminder=Record a reminder already sent
+MahnungRecordReminderHelp=A reminder sent outside the module (by hand, by phone, by post): nothing is sent, the reminders go on from the next level.
+MahnungRecordedLabel=Reminder level "%s" sent outside the module
+MahnungAlreadyRecorded=This level is already recorded for this invoice
+MahnungRecordCall=Record a phone call
+MahnungRecordCallHelp=A phone call to the customer: it goes in the history and in the agenda, the reminder level does not change.
+MahnungPenaltyRatePrivate=Annual rate of the late interest, private customers (%)
+MahnungPenaltyRatePrivateHelp=Rate for the customers not recognized as companies by Dolibarr (no VAT number nor professional id), e.g. base rate + 5 points in Germany. Empty = the rate of the companies.
+MahnungInterestLevel=Late interest from the level
+MahnungInterestLevelHelp=The interest is asked once this level (or a later one) is sent, and is counted from the due date of the invoice. "From the due date" = whatever the level.
+MahnungInterestFromDueDate=From the due date (whatever the level)
+MahnungLevelDays=%s days
+MahnungFee=Fee (companies)
+MahnungFeeHelp=Dunning fee asked when this level is sent to a company. The fees add up: each reminder sent adds the fee of its level. Empty = no fee.
+MahnungFeePrivate=Fee (private)
+MahnungFeePrivateHelp=Dunning fee asked when this level is sent to a private customer (not recognized as a company). Empty = no fee.
+MahnungFees=Dunning fees
+MahnungFeesNb=%s reminder(s) with a fee
+MahnungPenaltiesTextFees=dunning fees of %s
+MahnungKeyFees=Dunning fees (with the fee of the level sent)
+MahnungClosing=Closing: detail of the interest and the fees
+MahnungInterestPeriod=Late interest on %s (%s days, %s %% a year)
+MahnungFeeItem=Dunning fee: %s
+MahnungInterestUntilDate=interest up to %s
+MahnungTotalUntilLastReminder=Total with the interest only up to the last reminder (%s)
+MahnungInterestUntil=Interest up to
+MahnungUntilToday=today (%s): total %s
+MahnungUntilLastReminder=the last reminder (%s): total %s
+MahnungConfirmPenaltyInvoiceChoose=Create a draft invoice of the late interest and the dunning fees of this invoice, with one line by period of interest and by reminder? The interest ends at the latest with the full payment.
+MahnungInterestPeriodLine=Late interest of invoice %s: %s, period %s (%s days, %s %% a year)
+MahnungFeeItemLine=Dunning fee of invoice %s: %s of %s
+MahnungPenaltyInvoiceNote=Late interest and dunning fees of invoice %s. Interest computed up to %s.
+MahnungOpenInvoices=Open items
+MahnungDaysSinceDue=Days since due date
+MahnungOnlyLate=late only
+MahnungNoLevel=no level yet
+MahnungNotDueYet=Not due yet: days up to the due date
+MahnungOpenListHelp=All the unpaid customer invoices, also before their first level, in dispute, of an excluded customer or by direct debit. Days since due date: from the due date, with a payment schedule from the oldest unpaid installment, negative before the due date. Interest and fees: as of today.
+
+# PDF of the reminder of an invoice (clone of sponge)
+MahnungPdfSpongeModel=Reminder of an invoice (module Mahnung), based on the invoice model Sponge
+MahnungPdfNoLevel=No reminder level was sent for this invoice yet
+MahnungPdfDate=Date of the reminder
+MahnungPdfTotalToPay=Total amount to pay
+MahnungPdfQrPay=Scan with your banking app to pay the total amount
+MahnungPdfIntroDefault=Dear Sir or Madam,<br><br>according to our accounts, the following invoice is not fully paid yet:
+MahnungPdfClosingDefault=Please transfer the amount of __MAHNUNG_TOTAL_WITH_PENALTIES__ to the account below without delay. If you have already paid, please disregard this letter.<br><br>Kind regards<br>__MYCOMPANY_NAME__
+MahnungPrintPdf=Print reminder
+MahnungPrintNoLevel=Only once a reminder level was sent
+MahnungPrintPdfMass=Print reminders (PDF)
+MahnungPrintFile=Reminders
+MahnungJoinPdf=Reminder of each invoice + invoice
+MahnungPdfSetup=PDF model
+MahnungPdfTexts=PDF texts
+MahnungPdfSetupHelp=The logo, the sender and recipient frames, the font, the margins and the colours come from the setup %s of Dolibarr, like for the invoices.
+MahnungPdfOptionHideDatef=Hide the invoice date
+MahnungPdfOptionHideDaysLate=Hide the column days late
+MahnungPdfOptionHidePaid=Hide the column already paid
+MahnungPdfOptionHidePenaltyDetail=Hide the detail of the interest periods and dunning fees
+MahnungPdfOptionHideBank=Hide the bank account
+MahnungPdfOptionEpcQr=EPC QR code (GiroCode) with the total amount
+MahnungPdfOptionEpcQrHelp=Only in euros, for a payment by transfer, with a bank account on the invoice or in the setup of the invoices.
+MahnungPdfOptionFreeText=Free text in the footer
+MahnungPdfOptionFreeTextHelp=Empty: the free text of the invoices. Same keys as in the invoices.
+MahnungPdfOptionWatermark=Watermark
+MahnungPdfTextSource=Texts of the PDF
+MahnungPdfTextSourceOwn=Own PDF texts of the level
+MahnungPdfTextSourceTemplate=Subject and content of the email template
+MahnungPdfTextNew=New texts
+MahnungPdfTextEdit=Edit texts
+MahnungPdfTextLangHelp=Language of the customer. The language of the customer is searched, then the same language of another country, then "All languages", else the default texts of the module. Companies and private customers get the same text.
+MahnungPdfAllLanguages=All languages
+MahnungPdfTitleHelp=Title of the letter, empty: the label of the level
+MahnungPdfIntro=Introduction (before the invoice)
+MahnungPdfClosing=Closing (after the total)
+MahnungPdfNoText=No texts yet: the PDF uses the default texts of the module
+MahnungPdfKeysHelp=Keys: __MAHNUNG_LEVEL__, __MAHNUNG_DATE__ (date of the reminder), __MAHNUNG_DAYS_LATE__, __MAHNUNG_TOTAL_REMAIN__, __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__, __MAHNUNG_PENALTIES_TEXT__ and the usual keys of the invoices like __REF__, __THIRDPARTY_NAME__ or __MYCOMPANY_NAME__. The PDF prints its own table of the invoice, __MAHNUNG_INVOICES__ is empty there.
+MahnungPdfEditorDisabled=Enable the module "WYSIWYG editor" (FCKeditor) for the font, the size, bold and the colours. Without it, the texts are plain text.
+MahnungPrintCurrent=Print the current level (%s)
+MahnungPrintRaise=Record %s and print
+MahnungPrintedByPost=By post (printed)
 MahnungGuide=Guide (German)
