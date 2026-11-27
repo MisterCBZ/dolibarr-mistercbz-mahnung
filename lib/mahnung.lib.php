@@ -48,6 +48,16 @@ function mahnungAdminPrepareHead()
 	$head[$h][2] = 'settings';
 	$h++;
 
+	$head[$h][0] = dolBuildUrl(dol_buildpath("/mahnung/admin/pdf.php", 1));
+	$head[$h][1] = $langs->trans("MahnungPdfSetup");
+	$head[$h][2] = 'pdf';
+	$h++;
+
+	$head[$h][0] = dolBuildUrl(dol_buildpath("/mahnung/admin/pdftexts.php", 1));
+	$head[$h][1] = $langs->trans("MahnungPdfTexts");
+	$head[$h][2] = 'pdftexts';
+	$h++;
+
 	/*
 	$head[$h][0] = dolBuildUrl(dol_buildpath("/mahnung/admin/myobject_extrafields.php", 1));
 	$head[$h][1] = $langs->trans("ExtraFields");

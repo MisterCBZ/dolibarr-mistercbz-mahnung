@@ -60,7 +60,8 @@ Unter **Start > Einstellungen > Module > Mahnung** (Zahnrad-Symbol beim Modul):
 2. **Verzugszinsen ab Mahnstufe:** die Stufe, ab der Zinsen verlangt werden. Sie werden dann rückwirkend ab Fälligkeit berechnet.
 3. **Mahnstufen:** für jede Stufe Tage nach Fälligkeit, Bezeichnung, Empfänger, E-Mail-Vorlage, PDF-Anhang, **Gebühr Firmen** und **Gebühr Privat**. Die Gebühren werden über die Stufen addiert.
 4. **Schlagwörter (optional):** Kunden, die nie gemahnt werden, und Kunden ohne Zinsen und Gebühren.
-5. **E-Mail-Vorlagen** prüfen und an Ihr Unternehmen anpassen: Start > Einstellungen > E-Mails > E-Mail-Vorlagen, Typ „Mahnungen (Modul Mahnung)“.
+5. **PDF (optional):** im Reiter **„PDF-Vorlage“** die Optionen der Vorlage und die Vorschau, im Reiter **„PDF-Texte“** die Texte je Mahnstufe und Sprache. Soll das PDF mit der E-Mail hinausgehen, in der Mahnstufe unter „PDF anhängen“ „Mahnschreiben je Rechnung + Rechnung“ wählen.
+6. **E-Mail-Vorlagen** prüfen und an Ihr Unternehmen anpassen: Start > Einstellungen > E-Mails > E-Mail-Vorlagen, Typ „Mahnungen (Modul Mahnung)“.
 
 **Firma oder Privat:** Das Modul übernimmt die Einstufung von Dolibarr. Kunden mit USt-IdNr. gelten als Firma. Sonst entscheidet das Feld **„Art des Geschäftspartners“** auf der Kundenkarte, z. B. „Privatperson“ oder eine Unternehmensgröße. Pflegen Sie dieses Feld bei allen Kunden.
 
@@ -77,7 +78,7 @@ Ohne aktiven Job wird nichts automatisch versendet. Mahnungen gehen dann nur von
 
 - **Rechnungen > Mahnungen:** Arbeitsliste der zu mahnenden Kunden, mit Massenversand.
 - **Rechnungen > Kundenrechnungen > Offene Posten:** alle offenen Rechnungen mit Mahnstufe und Tagen seit Fälligkeit.
-- **Reiter „Mahnungen“ auf jeder Kundenrechnung:** Stand, nächste Stufe, Verlauf, Aufstellung von Zinsen und Gebühren. Dort wird auch zum Abschluss die **Gebührenrechnung** erstellt.
+- **Reiter „Mahnungen“ auf jeder Kundenrechnung:** Stand, nächste Stufe, Verlauf, Aufstellung von Zinsen und Gebühren, Button „Mahnung drucken“ (PDF der aktuellen Stufe). Dort wird auch zum Abschluss die **Gebührenrechnung** erstellt.
 - **Rechnungen > Mahnungen > Statistik:** Auswertung der versendeten Mahnungen.
 
 ## 8. Update auf eine neue Version

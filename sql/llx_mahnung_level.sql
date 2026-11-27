@@ -29,6 +29,7 @@ CREATE TABLE llx_mahnung_level(
 	fk_email_template integer NOT NULL,				-- llx_c_email_templates (type facture_send), its label finds the version in the customer language
 	fee double(24,8) DEFAULT 0 NOT NULL,			-- dunning fee of this level for a company, added to the fees of the levels sent before
 	fee_private double(24,8) DEFAULT 0 NOT NULL,	-- dunning fee of this level for a private customer (not a company)
+	pdf_textsource tinyint DEFAULT 0 NOT NULL,		-- texts of the PDF of the level: 0 = its own texts (llx_mahnung_level_text), 1 = the email template
 	active tinyint DEFAULT 1 NOT NULL
 ) ENGINE=innodb;
 
@@ -36,3 +37,4 @@ CREATE TABLE llx_mahnung_level(
 ALTER TABLE llx_mahnung_level ADD COLUMN joinnotice tinyint DEFAULT 0 NOT NULL;
 ALTER TABLE llx_mahnung_level ADD COLUMN fee double(24,8) DEFAULT 0 NOT NULL;
 ALTER TABLE llx_mahnung_level ADD COLUMN fee_private double(24,8) DEFAULT 0 NOT NULL;
+ALTER TABLE llx_mahnung_level ADD COLUMN pdf_textsource tinyint DEFAULT 0 NOT NULL;

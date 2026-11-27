@@ -83,7 +83,7 @@ class modMahnung extends DolibarrModules
 		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.0.10';
+		$this->version = '1.1.2';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -123,7 +123,7 @@ class modMahnung extends DolibarrModules
 			// Set this to 1 if module has its own barcode directory (core/modules/barcode)
 			'barcode' => 0,
 			// Set this to 1 if module has its own models directory (core/modules/xxx)
-			'models' => 1,	// Formal notice of a customer, a document model of the thirdparties (core/modules/societe/doc)
+			'models' => 1,	// Formal notice of a customer (core/modules/societe/doc), reminder of an invoice (core/modules/mahnung/doc)
 			// Set this to 1 if module has its own printing directory (core/modules/printing)
 			'printing' => 0,
 			// Set this to 1 if module has its own theme directory (theme)
@@ -193,6 +193,7 @@ class modMahnung extends DolibarrModules
 		// an update asks to disable and enable the module again, the reminders go on.
 		$this->const = array(
 			0 => array('MAHNUNG_START_DATE', 'chaine', '', 'Date of the first run of the job: the levels reached before are sent by hand', 0, 'current', 0),
+			1 => array('MAHNUNG_ADDON_PDF', 'chaine', 'mahnungsponge', 'Document model of the reminder of an invoice', 0, 'current', 0),
 		);
 
 		// Some keys to add into the overwriting translation tables
@@ -598,6 +599,9 @@ class modMahnung extends DolibarrModules
 			$sql[] = "DELETE FROM ".$this->db->prefix()."document_model WHERE nom = '".$this->db->escape($model)."' AND type = 'company' AND entity = ".((int) $conf->entity);
 			$sql[] = "INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity) VALUES ('".$this->db->escape($model)."', 'company', ".((int) $conf->entity).")";
 		}
+		// The reminder of an invoice, a clone of sponge, in the document models of type 'mahnung'
+		$sql[] = "DELETE FROM ".$this->db->prefix()."document_model WHERE nom = 'mahnungsponge' AND type = 'mahnung' AND entity = ".((int) $conf->entity);
+		$sql[] = "INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity) VALUES ('mahnungsponge', 'mahnung', ".((int) $conf->entity).")";
 
 		return $this->_init($sql, $options);
 	}
@@ -614,7 +618,8 @@ class modMahnung extends DolibarrModules
 	{
 		global $conf;
 
-		$sql = array("DELETE FROM ".$this->db->prefix()."document_model WHERE nom IN ('mahnungnotice', 'mahnungstatement') AND type = 'company' AND entity = ".((int) $conf->entity));
+		$sql = array("DELETE FROM ".$this->db->prefix()."document_model WHERE nom IN ('mahnungnotice', 'mahnungstatement') AND type = 'company' AND entity = ".((int) $conf->entity),
+			"DELETE FROM ".$this->db->prefix()."document_model WHERE type = 'mahnung' AND entity = ".((int) $conf->entity));
 		return $this->_remove($sql, $options);
 	}
 }

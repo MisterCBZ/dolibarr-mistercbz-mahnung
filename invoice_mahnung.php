@@ -114,6 +114,22 @@ if (empty($reshook) && $action == 'confirm_send' && $confirm == 'yes' && $permis
 	header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
 	exit;
 }
+if (empty($reshook) && $action == 'printpdf' && $permissiontowrite && $row && $row->last) {
+	// The PDF of the last level sent, opened in a new tab: no new level, no fee, interest up to today
+	$outputlangs = $langs;
+	if ($row->default_lang) {
+		$outputlangs = new Translate('', $conf);
+		$outputlangs->setDefaultLang($row->default_lang);
+	}
+	$file = $mahnung->buildPdf($object, $row, $row->last, $row->lastdate, false, $outputlangs);
+	if ($file === '') {
+		setEventMessages($mahnung->error, null, 'errors');
+		header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
+		exit;
+	}
+	header('Location: '.DOL_URL_ROOT.'/document.php?modulepart=facture&attachment=0&entity='.((int) $object->entity).'&file='.urlencode(dol_sanitizeFileName($object->ref).'/'.dol_basename($file)));
+	exit;
+}
 if (empty($reshook) && $action == 'confirm_promise' && $confirm == 'yes' && $permissiontowrite && $row) {
 	// Noon of the day in the time zone of the server, like the dates of the reminders: the same day for every reader
 	if ($mahnung->addPromise($user, array($row), GETPOSTDATE('promisedate', '12:00:00', 'tzserver'), GETPOST('promisenote', 'alphanohtml'), (float) price2num(GETPOST('promiseamount', 'alpha'))) < 0) {
@@ -301,7 +317,9 @@ if ($row && $row->next) {
 	$params = ($row->due ? array() : array('attr' => array('title' => $langs->trans('MahnungNextReminder').' '.dol_print_date($row->nextdate, 'day'))));
 	print dolGetButtonAction('', $langs->trans('SendRemindByMail'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=send&token='.newToken(), '', $permissiontosend && $row->due, $params);
 }
-if ($row) {
+if ($row) {	// The PDF of the last level sent, only once a level was sent
+	$params = ($row->last ? array('attr' => array('target' => '_blank', 'rel' => 'noopener')) : array('attr' => array('title' => $langs->trans('MahnungPrintNoLevel'))));
+	print dolGetButtonAction('', $langs->trans('MahnungPrintPdf'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=printpdf&token='.newToken(), '', $permissiontowrite && $row->last, $params);
 	print dolGetButtonAction('', $langs->trans('MahnungPromise'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=promise&token='.newToken(), '', $permissiontowrite);
 	print dolGetButtonAction('', $langs->trans('MahnungRecordReminder'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=record&token='.newToken(), '', $permissiontowrite);
 	print dolGetButtonAction('', $langs->trans('MahnungRecordCall'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=call&token='.newToken(), '', $permissiontowrite);

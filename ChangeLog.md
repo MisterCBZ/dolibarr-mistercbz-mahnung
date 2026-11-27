@@ -5,6 +5,15 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.2
+
+- New: PDF of the reminder of an invoice (model `mahnungsponge`, a clone of the invoice model sponge of Dolibarr 24): head, addresses and footer of sponge, title and texts of the level, the invoice, the periods of interest and the dunning fees, the total to pay, the bank account and optionally an EPC QR code (GiroCode) with the total. Stored in the documents of the invoice as `<date of the level>_<invoice>_<level>.pdf`, never as the main document of the invoice.
+- New: button "Print reminder" in the tab Reminders of an invoice: the PDF of the last level sent, opened in a new tab, without new level or fee; disabled before the first level. Mass action "Print reminders" in the open items: one PDF of all the invoices selected.
+- New: PDF attachment of a level "Reminder of each invoice + invoice": the PDF is generated when the email is sent (with the fee of this level) and attached with the invoice.
+- New: setup tab "PDF model": models enabled and default, preview, options (hide the invoice date, the days late, the amount paid, the detail of the penalties, the bank account; EPC QR code; free text of the footer; watermark). The logo, the frames, the fonts and the colours are those of the setup of the PDF of Dolibarr.
+- New: setup tab "PDF texts": title, introduction and closing per level and language of the customer (same language of another country, then all languages, then default texts), same text for companies and private customers, or the subject and content of the email template of the level. Key `__MAHNUNG_DATE__` (date of the reminder).
+- Database: table `llx_mahnung_level_text`, column `pdf_textsource` of `llx_mahnung_level`: deactivate the module before the update, activate it again after.
+
 ## 1.0.10
 
 - Fix: the line of a period of interest of the invoice of the penalties lost its rate (6 parameters, the translation takes 5): the period is one parameter.

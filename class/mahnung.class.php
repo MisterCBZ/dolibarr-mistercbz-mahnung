@@ -29,6 +29,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/payments.lib.php';
+require_once DOL_DOCUMENT_ROOT.'/core/lib/pdf.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/compta/facture/class/facture.class.php';
 require_once DOL_DOCUMENT_ROOT.'/categories/class/categorie.class.php';
 require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
@@ -73,6 +74,16 @@ class Mahnung
 	 * Code of the event of a phone call recorded on an invoice: in the history, the level does not change
 	 */
 	const CODE_CALL = 'AC_MAHNUNG_CALL';
+
+	/**
+	 * Value of joinnotice of a level: the reminder of each invoice (PDF) and the invoice are attached to the email
+	 */
+	const JOIN_PDF = 3;
+
+	/**
+	 * Document model of the reminder of an invoice when the setup has none: the clone of the invoice model sponge
+	 */
+	const PDF_DEFAULT_MODEL = 'mahnungsponge';
 
 	/**
 	 * Type of the email templates of the module: not 'facture_send', so the reminder jobs of the core never take them.
@@ -153,7 +164,7 @@ class Mahnung
 	 */
 	public function fetchLevels()
 	{
-		$sql = "SELECT l.rowid, l.label, l.nbdays, l.fk_c_type_contact, l.percustomer, l.byhand, l.joinnotice, l.fk_email_template, l.fee, l.fee_private, l.active, t.label as template_label";
+		$sql = "SELECT l.rowid, l.label, l.nbdays, l.fk_c_type_contact, l.percustomer, l.byhand, l.joinnotice, l.fk_email_template, l.fee, l.fee_private, l.pdf_textsource, l.active, t.label as template_label";
 		$sql .= " FROM ".$this->db->prefix()."mahnung_level as l";
 		$sql .= " LEFT JOIN ".$this->db->prefix()."c_email_templates as t ON t.rowid = l.fk_email_template";
 		$sql .= " WHERE l.entity IN (".getEntity('mahnung').")";
@@ -166,7 +177,7 @@ class Mahnung
 		}
 		$levels = array();
 		while ($obj = $this->db->fetch_object($resql)) {
-			foreach (array('rowid', 'nbdays', 'fk_c_type_contact', 'percustomer', 'byhand', 'joinnotice', 'fk_email_template', 'active') as $field) {
+			foreach (array('rowid', 'nbdays', 'fk_c_type_contact', 'percustomer', 'byhand', 'joinnotice', 'fk_email_template', 'pdf_textsource', 'active') as $field) {
 				$obj->$field = (int) $obj->$field;
 			}
 			$obj->fee = (float) $obj->fee;
@@ -1263,6 +1274,346 @@ class Mahnung
 	}
 
 	/**
+	 * Substitution keys of one reminder, for its email and its PDF: the keys of the core for the first invoice, then the keys of the module
+	 *
+	 * @param	Facture		$invoice		First invoice of the reminder
+	 * @param	stdClass[]	$group			Invoices of the reminder, the oldest first
+	 * @param	stdClass	$level			Level of the reminder
+	 * @param	Translate	$outputlangs	Language
+	 * @param	int			$now			Date of the reminder
+	 * @param	bool		$sending		True if $level is about to be sent: its fee is added
+	 * @return	array<string,string>		Substitution keys
+	 */
+	public function getReminderSubstitutions(Facture $invoice, array $group, stdClass $level, Translate $outputlangs, $now, $sending)
+	{
+		$subst = getCommonSubstitutionArray($outputlangs, 0, null, $invoice);
+		complete_substitutions_array($subst, $outputlangs, $invoice);
+		if (count($group) > 1) {	// Amounts and dates of one invoice are blank, the payment links are in __MAHNUNG_INVOICES__
+			$subst = array_merge($subst, array_fill_keys(array_keys(getCommonSubstitutionArray($outputlangs, 0, null, $invoice, array('objectamount'))), ''));
+			$subst['__REF__'] = implode(', ', array_column($group, 'ref'));
+			$subst['__REF_CLIENT__'] = '';
+			$subst['__ID__'] = implode(', ', array_column($group, 'id'));
+			$subst['__ONLINE_PAYMENT_URL__'] = '';
+			$subst['__ONLINE_PAYMENT_TEXT_AND_URL__'] = '';
+		}
+		$subst['__MAHNUNG_DATE__'] = dol_print_date($now, 'day', 'tzserver', $outputlangs);
+
+		return array_merge($subst, $this->getSubstitutions($group, $level, $outputlangs, $now, $sending));
+	}
+
+	/**
+	 * Texts of the PDF of the levels, in all languages
+	 *
+	 * @param	int		$levelid	Only the texts of this level, all if 0
+	 * @return	array<int,stdClass>|int<-1,-1>	Texts by rowid (fk_level, lang, title, intro, closing), -1 if error
+	 */
+	public function getLevelTexts($levelid = 0)
+	{
+		$sql = "SELECT rowid, fk_level, lang, title, intro, closing FROM ".$this->db->prefix()."mahnung_level_text";
+		$sql .= " WHERE entity IN (".getEntity('mahnung').")";
+		if ($levelid > 0) {
+			$sql .= " AND fk_level = ".((int) $levelid);
+		}
+		$sql .= $this->db->order('fk_level,lang', 'ASC,ASC');
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__.' '.$this->error, LOG_ERR);
+			return -1;
+		}
+		$texts = array();
+		while ($obj = $this->db->fetch_object($resql)) {
+			$obj->rowid = (int) $obj->rowid;
+			$obj->fk_level = (int) $obj->fk_level;
+			foreach (array('lang', 'title', 'intro', 'closing') as $field) {
+				$obj->$field = (string) $obj->$field;
+			}
+			$texts[$obj->rowid] = $obj;
+		}
+
+		return $texts;
+	}
+
+	/**
+	 * Create or replace the texts of the PDF of a level in a language
+	 *
+	 * @param	User	$user		Administrator
+	 * @param	int		$levelid	Level
+	 * @param	string	$lang		Language code (de_DE), '' for all the languages without their own texts
+	 * @param	string	$title		Title, empty for the label of the level
+	 * @param	string	$intro		Text before the invoice
+	 * @param	string	$closing	Text after the total
+	 * @return	int					Rowid if OK, <0 if KO
+	 */
+	public function saveLevelText(User $user, $levelid, $lang, $title, $intro, $closing)
+	{
+		global $conf, $langs;
+
+		if (!$user->admin) {
+			$this->error = $langs->trans('NotEnoughPermissions');
+			return -1;
+		}
+		if ($levelid <= 0 || ($lang !== '' && !preg_match('/^[a-z]{2,3}_[A-Z]{2}$/', $lang))) {
+			$this->error = $langs->trans('ErrorBadValueForParameter', $lang, 'lang');
+			return -1;
+		}
+		$where = " WHERE entity = ".((int) $conf->entity)." AND fk_level = ".((int) $levelid)." AND lang = '".$this->db->escape($lang)."'";
+		$resql = $this->db->query("SELECT rowid FROM ".$this->db->prefix()."mahnung_level_text".$where);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$obj = $this->db->fetch_object($resql);
+		$values = "title = '".$this->db->escape(dol_trunc($title, 255, 'right', 'UTF-8', 1))."', intro = '".$this->db->escape($intro)."', closing = '".$this->db->escape($closing)."'";
+		if ($obj) {
+			// @phan-suppress-next-line SqlInjection	(values escaped above)
+			$sql = "UPDATE ".$this->db->prefix()."mahnung_level_text SET ".$values." WHERE rowid = ".((int) $obj->rowid);
+		} else {
+			$sql = "INSERT INTO ".$this->db->prefix()."mahnung_level_text (entity, fk_level, lang, title, intro, closing) VALUES (".((int) $conf->entity).", ".((int) $levelid);
+			$sql .= ", '".$this->db->escape($lang)."', '".$this->db->escape(dol_trunc($title, 255, 'right', 'UTF-8', 1))."', '".$this->db->escape($intro)."', '".$this->db->escape($closing)."')";
+		}
+		if (!$this->db->query($sql)) {
+			$this->error = $this->db->lasterror();
+			dol_syslog(__METHOD__.' '.$this->error, LOG_ERR);
+			return -1;
+		}
+
+		return ($obj ? (int) $obj->rowid : $this->db->last_insert_id($this->db->prefix().'mahnung_level_text'));
+	}
+
+	/**
+	 * Delete the texts of the PDF of a level in a language: the texts of the next language found are used
+	 *
+	 * @param	User	$user	Administrator
+	 * @param	int		$id		Rowid of the texts
+	 * @return	int				1 if OK, <0 if KO
+	 */
+	public function deleteLevelText(User $user, $id)
+	{
+		global $conf, $langs;
+
+		if (!$user->admin) {
+			$this->error = $langs->trans('NotEnoughPermissions');
+			return -1;
+		}
+		if (!$this->db->query("DELETE FROM ".$this->db->prefix()."mahnung_level_text WHERE rowid = ".((int) $id)." AND entity = ".((int) $conf->entity))) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+
+		return 1;
+	}
+
+	/**
+	 * Set where the PDF of a level takes its texts
+	 *
+	 * @param	User	$user		Administrator
+	 * @param	int		$levelid	Level
+	 * @param	int		$source		0 = texts of the PDF of the level, 1 = subject and content of the email template of the level
+	 * @return	int					1 if OK, <0 if KO
+	 */
+	public function setTextSource(User $user, $levelid, $source)
+	{
+		global $conf, $langs;
+
+		if (!$user->admin) {
+			$this->error = $langs->trans('NotEnoughPermissions');
+			return -1;
+		}
+		$sql = "UPDATE ".$this->db->prefix()."mahnung_level SET pdf_textsource = ".($source ? 1 : 0)." WHERE rowid = ".((int) $levelid)." AND entity = ".((int) $conf->entity);
+		if (!$this->db->query($sql)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$this->levelcache = null;
+
+		return 1;
+	}
+
+	/**
+	 * Texts of the PDF of a level in a language, keys not replaced: the email template if the level says so, else the texts of the level in
+	 * the language, else in another country of the language, else for all languages, else the default texts of the module.
+	 *
+	 * @param	stdClass	$level			Level
+	 * @param	Translate	$outputlangs	Language of the document
+	 * @param	User		$user			User (for the email template)
+	 * @return	array{title:string,intro:string,closing:string}	Texts, HTML or plain
+	 */
+	public function getPdfTexts(stdClass $level, Translate $outputlangs, User $user)
+	{
+		$default = array('title' => (string) $level->label, 'intro' => $outputlangs->transnoentitiesnoconv('MahnungPdfIntroDefault'),
+			'closing' => $outputlangs->transnoentitiesnoconv('MahnungPdfClosingDefault'));
+		if (!empty($level->pdf_textsource) && !empty($level->rowid)) {	// The subject and the content of the email of the level
+			$tpl = $this->getTemplate($level, $outputlangs, $user);
+			if (is_object($tpl)) {
+				return array('title' => ((string) $tpl->topic !== '' ? (string) $tpl->topic : $default['title']), 'intro' => $outputlangs->transnoentitiesnoconv((string) $tpl->content), 'closing' => '');
+			}
+		}
+		$texts = (empty($level->rowid) ? array() : $this->getLevelTexts((int) $level->rowid));
+		$lang = (string) $outputlangs->defaultlang;
+		$main = explode('_', $lang)[0].'_';
+		$found = null;
+		$best = 9;
+		foreach (is_array($texts) ? $texts : array() as $text) {	// Rank: the language, the same language of another country, all languages
+			$rank = ($text->lang === $lang ? 0 : (strpos($text->lang, $main) === 0 ? 1 : ($text->lang === '' ? 2 : 9)));
+			if ($rank < $best) {
+				$best = $rank;
+				$found = $text;
+			}
+		}
+		if (!$found) {
+			return $default;
+		}
+
+		return array('title' => ($found->title !== '' ? $found->title : $default['title']), 'intro' => $found->intro, 'closing' => $found->closing);
+	}
+
+	/**
+	 * Name of the PDF of a reminder: day of the level, invoice and level, like 2026-11-27_FA2611-0012_Zahlungserinnerung.pdf
+	 *
+	 * @param	stdClass	$row	Invoice
+	 * @param	stdClass	$level	Level
+	 * @param	int			$date	Day of the level
+	 * @return	string				File name
+	 */
+	public function getPdfFileName(stdClass $row, stdClass $level, $date)
+	{
+		$name = dol_print_date($date, 'dayrfc', 'tzserver').'_'.$row->ref.'_'.$level->label;
+
+		return str_replace(' ', '_', dol_sanitizeFileName($name)).'.pdf';
+	}
+
+	/**
+	 * Write the PDF of the reminder of an invoice at a level, in the documents of the invoice (the model of the setup)
+	 *
+	 * @param	Facture		$invoice		Invoice
+	 * @param	stdClass	$row			Invoice as returned by getInvoices()
+	 * @param	stdClass	$level			Level: the last one sent for a print, the next one when it is sent
+	 * @param	int			$date			Day of the level: the day it was sent, or now when it is being sent
+	 * @param	bool		$sending		True if the level is about to be sent: its fee is added
+	 * @param	Translate	$outputlangs	Language of the document
+	 * @return	string						Full path of the file, '' if error (see error)
+	 */
+	public function buildPdf(Facture $invoice, stdClass $row, stdClass $level, $date, $sending, Translate $outputlangs)
+	{
+		global $langs;
+
+		$model = getDolGlobalString('MAHNUNG_ADDON_PDF', self::PDF_DEFAULT_MODEL);
+		if (!preg_match('/^[a-z0-9_]+$/', $model)) {
+			$model = self::PDF_DEFAULT_MODEL;
+		}
+		dol_include_once('/mahnung/core/modules/mahnung/doc/pdf_'.$model.'.modules.php');
+		$class = 'pdf_'.$model;
+		if (!class_exists($class)) {
+			$langs->load('errors');
+			$this->error = $langs->trans('ErrorFileNotFound', 'pdf_'.$model.'.modules.php');
+			return '';
+		}
+		$generator = new $class($this->db);
+		'@phan-var-force pdf_mahnungsponge $generator';
+		$generator->row = $row;
+		$generator->level = $level;
+		$generator->leveldate = (int) $date;
+		$generator->sending = (bool) $sending;
+		if ($generator->write_file($invoice, $outputlangs) <= 0) {
+			$this->error = $generator->error;
+			return '';
+		}
+
+		return (string) $generator->result['fullpath'];
+	}
+
+	/**
+	 * Write the PDF of the last level sent of invoices, then all of them in one file to print (a mass action of the list of the open invoices)
+	 *
+	 * @param	User				$user		User printing
+	 * @param	array<int,stdClass>	$rows		Invoices as returned by getInvoices(), the ones without a level sent are skipped
+	 * @param	Translate			$langs		Language of the customers without their own
+	 * @return	string							Full path of the file of all the PDF, '' if error or nothing to print (see error and errors)
+	 */
+	public function buildPdfBatch(User $user, array $rows, Translate $langs)
+	{
+		global $conf;
+
+		$this->error = '';
+		$this->errors = array();
+		if (!$user->hasRight('mahnung', 'write')) {
+			$this->error = $langs->trans('NotEnoughPermissions');
+			return '';
+		}
+		$files = array();
+		foreach ($rows as $row) {	// Bounded by the invoices selected on one page
+			$invoice = new Facture($this->db);
+			if (!$row->last || $invoice->fetch($row->id) <= 0) {
+				continue;
+			}
+			$outputlangs = $langs;
+			if ($row->default_lang) {
+				$outputlangs = new Translate('', $conf);
+				$outputlangs->setDefaultLang($row->default_lang);
+			}
+			$file = $this->buildPdf($invoice, $row, $row->last, $row->lastdate, false, $outputlangs);
+			if ($file === '') {
+				$this->errors[] = $row->ref.': '.$this->error;
+			} else {
+				$files[] = $file;
+			}
+		}
+		if (empty($files)) {
+			$this->error = ($this->errors ? '' : $langs->trans('MahnungPrintNoLevel'));
+			return '';
+		}
+		$dir = $conf->facture->dir_output.'/temp/massgeneration/'.$user->id;
+		if (dol_mkdir($dir) < 0) {
+			$this->error = $langs->trans('ErrorCanNotCreateDir', $dir);
+			return '';
+		}
+		$pdf = pdf_getInstance();
+		if (class_exists('TCPDF')) {
+			$pdf->setPrintHeader(false);
+			$pdf->setPrintFooter(false);
+		}
+		$pdf->SetFont(pdf_getPDFFont($langs));
+		foreach ($files as $file) {	// The pages of each reminder, like the mass action of the core
+			$pagecount = $pdf->setSourceFile($file);
+			for ($i = 1; $i <= $pagecount; $i++) {
+				$tplidx = $pdf->importPage($i);
+				$size = $pdf->getTemplatesize($tplidx);
+				$pdf->AddPage($size['h'] > $size['w'] ? 'P' : 'L');
+				$pdf->useTemplate($tplidx);
+			}
+		}
+		$merged = $dir.'/'.dol_sanitizeFileName($langs->transnoentitiesnoconv('MahnungPrintFile').'_'.dol_print_date(dol_now(), 'dayhourlog')).'.pdf';
+		$pdf->Output($merged, 'F');
+		dolChmod($merged);
+
+		return $merged;
+	}
+
+	/**
+	 * Invoice and level of example for the preview of the PDF in the setup: a late invoice partly paid, reminded once
+	 *
+	 * @param	int		$now	Date of the preview
+	 * @return	array{0:stdClass,1:stdClass}	Invoice (like getInvoices()) and level
+	 */
+	public function getSpecimen($now)
+	{
+		global $conf;
+
+		$levels = $this->getLevelCache();
+		$level = (reset($levels) ?: (object) array('rowid' => 0, 'label' => 'SPECIMEN', 'nbdays' => 10, 'pdf_textsource' => 0, 'fee' => 0.0, 'fee_private' => 0.0));
+		$refdate = dol_get_first_hour(dol_time_plus_duree($now, -45, 'd', 0, 'tzserver'));
+		$paydate = dol_get_first_hour(dol_time_plus_duree($now, -20, 'd', 0, 'tzserver'));
+		$row = (object) array('id' => 0, 'ref' => 'SPECIMEN', 'socid' => 0, 'refdate' => $refdate, 'datef' => dol_time_plus_duree($refdate, -30, 'd', 0, 'tzserver'),
+			'total_ttc' => 1190.0, 'paid' => 190.0, 'remain' => 1000.0, 'currency' => $conf->currency, 'mc_rate' => 1.0, 'mc_total' => 1190.0, 'mc_paid' => 190.0, 'mc_remain' => 1000.0,
+			'installment' => '', 'installments' => array(), 'directdebit' => false, 'penaltysubject' => true, 'iscompany' => true, 'penaltyinvoice' => 0,
+			'dues' => array(array($refdate, 1190.0)), 'payments' => array(array($paydate, 190.0)), 'last' => $level, 'lastdate' => $now,
+			'feelevels' => (empty($level->rowid) ? array() : array((int) $level->rowid)), 'feeevents' => (empty($level->rowid) ? array() : array(array((int) $level->rowid, $now))));
+
+		return array($row, $level);
+	}
+
+	/**
 	 * Tell if the references of the emails link to the online payment page: an online payment module is enabled (the test of the card of an invoice)
 	 * and the security key is set, else the reference of the link could be changed to open the page of the invoice of another customer
 	 *
@@ -1814,17 +2165,7 @@ class Mahnung
 			return 0;
 		}
 
-		$subst = getCommonSubstitutionArray($outputlangs, 0, null, $invoice);
-		complete_substitutions_array($subst, $outputlangs, $invoice);
-		if (count($group) > 1) {	// Amounts and dates of one invoice are blank, the payment links are in __MAHNUNG_INVOICES__
-			$subst = array_merge($subst, array_fill_keys(array_keys(getCommonSubstitutionArray($outputlangs, 0, null, $invoice, array('objectamount'))), ''));
-			$subst['__REF__'] = $refs;
-			$subst['__REF_CLIENT__'] = '';
-			$subst['__ID__'] = implode(', ', array_column($group, 'id'));
-			$subst['__ONLINE_PAYMENT_URL__'] = '';
-			$subst['__ONLINE_PAYMENT_TEXT_AND_URL__'] = '';
-		}
-		$subst = array_merge($subst, $this->getSubstitutions($group, $level, $outputlangs, dol_now(), true));	// With the fee of this level
+		$subst = $this->getReminderSubstitutions($invoice, $group, $level, $outputlangs, dol_now(), true);	// With the fee of this level
 		$content = $outputlangs->transnoentitiesnoconv($tpl->content);
 		if (!dol_textishtml($content)) {	// The email is sent as HTML: keep the lines of a text template
 			$content = dol_htmlentitiesbr($content);
@@ -1850,7 +2191,38 @@ class Mahnung
 			}
 		}
 
-		if ($level->joinnotice) {	// The formal notice (1) or the statement of account (2) of the customer, generated now
+		if ($level->joinnotice == self::JOIN_PDF) {	// The reminder of each invoice (PDF), generated now, and the invoice itself
+			foreach ($group as $row) {
+				$rowinvoice = $invoice;
+				if ($row->id != $invoice->id) {	// Bounded by the invoices of one email
+					$rowinvoice = new Facture($this->db);
+					if ($rowinvoice->fetch($row->id) <= 0) {
+						$this->errors[] = $row->ref.': '.$rowinvoice->error;
+						return 0;
+					}
+				}
+				$pdffile = $this->buildPdf($rowinvoice, $row, $level, dol_now(), true, $outputlangs);
+				if ($pdffile === '') {
+					$this->errors[] = $row->ref.': '.$this->error;
+					return 0;
+				}
+				$files[] = $pdffile;
+				$mimes[] = 'application/pdf';
+				$names[] = dol_basename($pdffile);
+				$file = DOL_DATA_ROOT.'/'.$row->last_main_doc;
+				if ($tpl->joinfiles) {	// Already attached with the template
+					continue;
+				}
+				if ($row->last_main_doc && dol_is_file($file)) {
+					$files[] = $file;
+					$mimes[] = dol_mimetype($file);
+					$names[] = dol_basename($file);
+				} else {
+					$langs->load('errors');
+					$missing[] = $row->ref.': '.dolPrintLabel($langs->transnoentitiesnoconv('MahnungErrorNoPdf', $row->last_main_doc));
+				}
+			}
+		} elseif ($level->joinnotice) {	// The formal notice (1) or the statement of account (2) of the customer, generated now
 			dol_include_once('/mahnung/core/modules/societe/doc/pdf_mahnungnotice.modules.php');
 			dol_include_once('/mahnung/core/modules/societe/doc/pdf_mahnungstatement.modules.php');
 			$notice = ($level->joinnotice == 2 ? new pdf_mahnungstatement($this->db) : new pdf_mahnungnotice($this->db));

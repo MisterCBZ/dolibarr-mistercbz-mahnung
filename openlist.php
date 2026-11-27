@@ -76,6 +76,8 @@ if (!isModEnabled('mahnung') || !isModEnabled('invoice') || !$user->hasRight('ma
 }
 
 $action = GETPOST('action', 'aZ09');
+$massaction = GETPOST('massaction', 'alpha');
+$toselect = GETPOST('toselect', 'array:int');
 $limit = GETPOSTINT('limit') ?: $conf->liste_limit;
 $sortfield = GETPOST('sortfield', 'aZ09comma');
 $sortorder = GETPOST('sortorder', 'aZ09comma') ?: 'DESC';
@@ -136,6 +138,16 @@ if ($reshook < 0) {
 }
 if (empty($reshook)) {	// Columns chosen by the user
 	include DOL_DOCUMENT_ROOT.'/core/actions_changeselectedfields.inc.php';
+}
+// Print the PDF of the last level sent of the invoices selected, in one file: no new level, no fee
+if (empty($reshook) && $massaction == 'mahnungprint' && !empty($toselect) && $user->hasRight('mahnung', 'write')) {
+	$selected = $mahnung->getInvoices($user, dol_now(), array(), $search_sale, 0, true);
+	$merged = (is_array($selected) ? $mahnung->buildPdfBatch($user, array_intersect_key($selected, array_flip($toselect)), $langs) : '');
+	if ($merged !== '') {
+		header('Location: '.DOL_URL_ROOT.'/document.php?modulepart=facture&attachment=1&file='.urlencode(substr($merged, strlen($conf->facture->dir_output) + 1)));
+		exit;
+	}
+	setEventMessages($mahnung->error, $mahnung->errors, 'errors');
 }
 
 
@@ -205,7 +217,9 @@ print '<input type="hidden" name="sortfield" value="'.dolPrintHTMLForAttribute($
 print '<input type="hidden" name="sortorder" value="'.dolPrintHTMLForAttribute($sortorder).'">';
 print '<input type="hidden" name="page" value="'.((int) $page).'">';
 
-print_barre_liste($title, $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sortorder, '', $num, $nbtotalofrecords, 'bill', 0, '', '', $limit, 0, 0, 1);
+$arrayofmassactions = ($user->hasRight('mahnung', 'write') ? array('mahnungprint' => img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans('MahnungPrintPdfMass')) : array());
+$massactionbutton = $form->selectMassAction('', $arrayofmassactions);
+print_barre_liste($title, $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, 'bill', 0, '', '', $limit, 0, 0, 1);
 
 $moreforfilter = '';
 if ($user->hasRight('user', 'user', 'lire')) {	// No column of its own, like in the list of invoices
@@ -213,6 +227,7 @@ if ($user->hasRight('user', 'user', 'lire')) {	// No column of its own, like in 
 	print '<div class="liste_titre liste_titre_bydiv centpercent">'.$moreforfilter.'</div>';
 }
 $selectedfields = $form->multiSelectArrayWithCheckbox('selectedfields', $arrayfields, $contextpage, $conf->main_checkbox_left_column);	// Also applies the choice of the user to $arrayfields
+$selectedfields .= (count($arrayofmassactions) ? $form->showCheckAddButtons('checkforselect', 1) : '');
 $left = $conf->main_checkbox_left_column;
 $searchfields = array(
 	'ref' => '<input type="text" class="flat maxwidth75" name="search_ref" value="'.dolPrintHTMLForAttribute($search_ref).'">',
@@ -263,11 +278,16 @@ foreach ($lines as $line) {
 			.($line['directdebit'] ? ' <span class="opacitymedium">'.$langs->trans('MahnungDirectDebitInProgress').'</span>' : '').'</td>',
 		'penalties' => '<td class="right amount">'.($line['penalties'] > 0 ? price($line['penalties'], 0, $langs, 1, -1, -1, $conf->currency) : '').'</td>',
 	);
-	print '<tr class="oddeven">'.($left ? '<td></td>' : '');
+	$check = '<td class="center">';	// Only an invoice with a level sent can be printed
+	if (count($arrayofmassactions) && $line['levelobj']) {
+		$check .= '<input id="cb'.((int) $line['id']).'" class="flat checkforselect" type="checkbox" name="toselect[]" value="'.((int) $line['id']).'"'.(in_array($line['id'], $toselect) ? ' checked' : '').'>';
+	}
+	$check .= '</td>';
+	print '<tr class="oddeven">'.($left ? $check : '');
 	foreach ($arrayfields as $key => $field) {
 		print (empty($field['checked']) ? '' : $cells[$key]);
 	}
-	print ($left ? '' : '<td></td>').'</tr>';
+	print ($left ? '' : $check).'</tr>';
 }
 if ($num == 0) {
 	print '<tr><td colspan="'.(1 + count(array_filter(array_column($arrayfields, 'checked')))).'"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';

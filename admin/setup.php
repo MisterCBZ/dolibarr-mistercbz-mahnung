@@ -141,7 +141,7 @@ if ($action == 'savelevels') {
 			continue;
 		}
 		$level = array('rowid' => $id, 'label' => trim($labels[$id]), 'nbdays' => (int) ($nbdays[$id] ?? 0), 'fk_c_type_contact' => max(0, (int) ($types[$id] ?? 0)),
-			'percustomer' => (empty($percustomer[$id]) ? 0 : 1), 'byhand' => (empty($byhand[$id]) ? 0 : 1), 'joinnotice' => min(2, max(0, (int) ($joinnotice[$id] ?? 0))), 'fk_email_template' => (int) ($templates[$id] ?? 0),
+			'percustomer' => (empty($percustomer[$id]) ? 0 : 1), 'byhand' => (empty($byhand[$id]) ? 0 : 1), 'joinnotice' => min(Mahnung::JOIN_PDF, max(0, (int) ($joinnotice[$id] ?? 0))), 'fk_email_template' => (int) ($templates[$id] ?? 0),
 			'fee' => (float) price2num((string) ($fees[$id] ?? '0')), 'fee_private' => (float) price2num((string) ($feesprivate[$id] ?? '0')), 'active' => (empty($active[$id]) ? 0 : 1));
 		if ($mahnung->saveLevel($user, $level) < 0) {
 			setEventMessages($mahnung->error, null, 'errors');
@@ -223,7 +223,7 @@ foreach ($levels as $id => $level) {
 	print '<td>'.$form->selectarray('fk_c_type_contact['.$id.']', $types, $level->fk_c_type_contact, 1, 0, 0, '', 0, 0, 0, '', 'minwidth150', 0).'</td>';
 	print '<td class="center"><input type="checkbox" name="percustomer['.$id.']" value="1"'.($level->percustomer ? ' checked' : '').'></td>';
 	print '<td class="center"><input type="checkbox" name="byhand['.$id.']" value="1"'.($level->byhand ? ' checked' : '').'></td>';
-	print '<td class="center">'.$form->selectarray('joinnotice['.$id.']', array(1 => $langs->trans('MahnungNoticeSubject'), 2 => $langs->trans('MahnungStatementSubject')), $level->joinnotice, 1).'</td>';
+	print '<td class="center">'.$form->selectarray('joinnotice['.$id.']', array(1 => $langs->trans('MahnungNoticeSubject'), 2 => $langs->trans('MahnungStatementSubject'), Mahnung::JOIN_PDF => $langs->trans('MahnungJoinPdf')), $level->joinnotice, 1).'</td>';
 	print '<td>'.$form->selectarray('fk_email_template['.$id.']', $templates, $level->fk_email_template, 1, 0, 0, '', 0, 0, 0, '', 'minwidth200', 0);
 	if ($id > 0 && empty($level->template_label)) {
 		$langs->load('errors');
