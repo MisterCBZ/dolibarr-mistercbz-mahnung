@@ -172,10 +172,13 @@ if (!empty($levels)) {
 	print $formadmin->select_language($edit->lang, 'textlang', 0, array(), $langs->trans('MahnungPdfAllLanguages'), 0, 0, 'minwidth300');
 	print '</td></tr>';
 	print '<tr><td>'.$form->textwithpicto($langs->trans('Title'), $langs->trans('MahnungPdfTitleHelp')).'</td><td><input type="text" class="minwidth500" maxlength="255" name="texttitle" value="'.dolPrintHTMLForAttribute($edit->title).'"></td></tr>';
-	$withhtml = (isModEnabled('fckeditor') && getDolGlobalInt('FCKEDITOR_ENABLE_MAIL'));
+	// WYSIWYG editor with fonts, sizes, bold and colours (toolbar of the emailings) whenever the module of the editor is enabled
+	if (!isModEnabled('fckeditor')) {
+		print '<tr><td></td><td>'.info_admin($langs->trans('MahnungPdfEditorDisabled'), 0, 0, 'warning').'</td></tr>';
+	}
 	foreach (array('textintro' => array('MahnungPdfIntro', $edit->intro), 'textclosing' => array('MahnungPdfClosing', $edit->closing)) as $field => $text) {
 		print '<tr><td class="tdtop">'.$langs->trans($text[0]).'</td><td>';
-		$editor = new DolEditor($field, $text[1], '', 200, 'dolibarr_mailings', '', false, true, $withhtml, ROWS_6, '90%');
+		$editor = new DolEditor($field, $text[1], '', 250, 'dolibarr_mailings', '', true, true, true, ROWS_8, '90%');
 		print $editor->Create(1);
 		print '</td></tr>';
 	}

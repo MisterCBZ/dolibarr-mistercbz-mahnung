@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.3
+
+- PDF texts: always the WYSIWYG editor (toolbar of the emailings: font, size, bold, colours) when the module of the editor is enabled, else a hint.
+
 ## 1.1.2
 
 - New: PDF of the reminder of an invoice (model `mahnungsponge`, a clone of the invoice model sponge of Dolibarr 24): head, addresses and footer of sponge, title and texts of the level, the invoice, the periods of interest and the dunning fees, the total to pay, the bank account and optionally an EPC QR code (GiroCode) with the total. Stored in the documents of the invoice as `<date of the level>_<invoice>_<level>.pdf`, never as the main document of the invoice.

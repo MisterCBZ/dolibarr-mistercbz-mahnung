@@ -223,3 +223,4 @@ MahnungPdfIntro=Einleitung (vor der Rechnung)
 MahnungPdfClosing=Schluss (nach dem Gesamtbetrag)
 MahnungPdfNoText=Noch keine Texte: das PDF verwendet die Standardtexte des Moduls
 MahnungPdfKeysHelp=Platzhalter: __MAHNUNG_LEVEL__, __MAHNUNG_DATE__ (Datum der Mahnung), __MAHNUNG_DAYS_LATE__, __MAHNUNG_TOTAL_REMAIN__, __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__, __MAHNUNG_PENALTIES_TEXT__ und die üblichen Platzhalter der Rechnungen wie __REF__, __THIRDPARTY_NAME__ oder __MYCOMPANY_NAME__. Die Tabelle der Rechnung druckt das PDF selbst, __MAHNUNG_INVOICES__ bleibt dort leer.
+MahnungPdfEditorDisabled=Für Schriftart, Größe, Fettdruck und Farben das Modul „WYSIWYG-Editor“ (FCKeditor) aktivieren. Ohne das Modul werden die Texte als einfacher Text gespeichert.
