@@ -226,3 +226,6 @@ MahnungPdfClosing=Closing (after the total)
 MahnungPdfNoText=No texts yet: the PDF uses the default texts of the module
 MahnungPdfKeysHelp=Keys: __MAHNUNG_LEVEL__, __MAHNUNG_DATE__ (date of the reminder), __MAHNUNG_DAYS_LATE__, __MAHNUNG_TOTAL_REMAIN__, __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__, __MAHNUNG_PENALTIES_TEXT__ and the usual keys of the invoices like __REF__, __THIRDPARTY_NAME__ or __MYCOMPANY_NAME__. The PDF prints its own table of the invoice, __MAHNUNG_INVOICES__ is empty there.
 MahnungPdfEditorDisabled=Enable the module "WYSIWYG editor" (FCKeditor) for the font, the size, bold and the colours. Without it, the texts are plain text.
+MahnungPrintCurrent=Print the current level (%s)
+MahnungPrintRaise=Record %s and print
+MahnungPrintedByPost=By post (printed)

@@ -114,6 +114,17 @@ if (empty($reshook) && $action == 'confirm_send' && $confirm == 'yes' && $permis
 	header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
 	exit;
 }
+if (empty($reshook) && $action == 'printpdf' && $permissiontowrite && $row && GETPOSTINT('raise') && $row->due && $row->next) {
+	// The next level is due: recorded as sent by post now (with its fee), then printed
+	$result = $mahnung->recordReminder($user, $row, (int) $row->next->rowid, dol_now(), $langs->transnoentities('MahnungPrintedByPost'));
+	$rows = ($result >= 0 ? $mahnung->getInvoices($user, dol_now(), array(), 0, $object->id) : -1);
+	$row = (is_array($rows) ? ($rows[$object->id] ?? null) : null);
+	if ($result < 0 || !$row) {
+		setEventMessages($result < 0 ? $mahnung->error : $langs->trans('ErrorRecordNotFound'), null, 'errors');
+		header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
+		exit;
+	}
+}
 if (empty($reshook) && $action == 'printpdf' && $permissiontowrite && $row && $row->last) {
 	// The PDF of the last level sent, opened in a new tab: no new level, no fee, interest up to today
 	$outputlangs = $langs;
@@ -317,9 +328,23 @@ if ($row && $row->next) {
 	$params = ($row->due ? array() : array('attr' => array('title' => $langs->trans('MahnungNextReminder').' '.dol_print_date($row->nextdate, 'day'))));
 	print dolGetButtonAction('', $langs->trans('SendRemindByMail'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=send&token='.newToken(), '', $permissiontosend && $row->due, $params);
 }
-if ($row) {	// The PDF of the last level sent, only once a level was sent
-	$params = ($row->last ? array('attr' => array('target' => '_blank', 'rel' => 'noopener')) : array('attr' => array('title' => $langs->trans('MahnungPrintNoLevel'))));
-	print dolGetButtonAction('', $langs->trans('MahnungPrintPdf'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=printpdf&token='.newToken(), '', $permissiontowrite && $row->last, $params);
+if ($row) {	// The PDF of the last level sent; when the next level is due, a menu also offers to record it and print it
+	$printurl = $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=printpdf&token='.newToken();
+	$newtab = array('target' => '_blank', 'rel' => 'noopener');
+	$choices = array();
+	if ($row->last) {
+		$choices[] = array('lang' => 'mahnung@mahnung', 'enabled' => true, 'label' => $langs->trans('MahnungPrintCurrent', $row->last->label), 'url' => '', 'urlraw' => $printurl, 'perm' => $permissiontowrite, 'attr' => $newtab);
+	}
+	if ($row->due && $row->next) {
+		$choices[] = array('lang' => 'mahnung@mahnung', 'enabled' => true, 'label' => $langs->trans('MahnungPrintRaise', $row->next->label), 'url' => '', 'urlraw' => $printurl.'&raise=1', 'perm' => $permissiontowrite, 'attr' => $newtab);
+	}
+	if (count($choices) > 1) {
+		print dolGetButtonAction($langs->trans('MahnungPrintPdf'), '', 'default', $choices, '', $permissiontowrite);
+	} elseif ($choices) {
+		print dolGetButtonAction('', $choices[0]['label'], 'default', $choices[0]['urlraw'], '', $permissiontowrite, array('attr' => $newtab));
+	} else {
+		print dolGetButtonAction('', $langs->trans('MahnungPrintPdf'), 'default', $printurl, '', 0, array('attr' => array('title' => $langs->trans('MahnungPrintNoLevel'))));
+	}
 	print dolGetButtonAction('', $langs->trans('MahnungPromise'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=promise&token='.newToken(), '', $permissiontowrite);
 	print dolGetButtonAction('', $langs->trans('MahnungRecordReminder'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=record&token='.newToken(), '', $permissiontowrite);
 	print dolGetButtonAction('', $langs->trans('MahnungRecordCall'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=call&token='.newToken(), '', $permissiontowrite);

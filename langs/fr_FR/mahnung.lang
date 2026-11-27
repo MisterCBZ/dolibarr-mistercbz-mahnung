@@ -226,3 +226,6 @@ MahnungPdfClosing=Conclusion (après le total)
 MahnungPdfNoText=Pas encore de textes : le PDF utilise les textes par défaut du module
 MahnungPdfKeysHelp=Clés : __MAHNUNG_LEVEL__, __MAHNUNG_DATE__ (date de la relance), __MAHNUNG_DAYS_LATE__, __MAHNUNG_TOTAL_REMAIN__, __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__, __MAHNUNG_PENALTIES_TEXT__ et les clés habituelles des factures comme __REF__, __THIRDPARTY_NAME__ ou __MYCOMPANY_NAME__. Le PDF imprime son propre tableau de la facture, __MAHNUNG_INVOICES__ y reste vide.
 MahnungPdfEditorDisabled=Activez le module « Éditeur WYSIWYG » (FCKeditor) pour la police, la taille, le gras et les couleurs. Sans lui, les textes sont du texte simple.
+MahnungPrintCurrent=Imprimer le niveau actuel (%s)
+MahnungPrintRaise=Enregistrer %s et imprimer
+MahnungPrintedByPost=Par courrier (imprimé)

@@ -2,7 +2,7 @@
 
 Projekt: <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>
 
-**dolibarr-mahnung 1.1.3**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
+**dolibarr-mahnung 1.1.4**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
 
 > **Fork-Hinweis:** Dieses Modul ist ein Fork, initiiert von **Christoph Sareng** (<doli@vssi.de>), des freien Moduls **Relances** (technischer Name `dunning`, Version 1.7.0) von
 > **Maxime DION, [Guiltek](https://www.guiltek.fr)**: <https://github.com/guiltekmdion/dolibarr-relances>.
@@ -60,7 +60,7 @@ Der Basiszinssatz ändert sich halbjährlich (1. Januar und 1. Juli). Das Modul 
 
 Das Modul bringt eine eigene PDF-Vorlage **mahnungsponge** mit, abgeleitet von der Rechnungsvorlage Sponge aus Dolibarr 24. Kopf, Absender- und Empfängerrahmen und Fußzeile sehen aus wie bei den Rechnungen. Darunter folgen die Überschrift und die Texte der Mahnstufe, die Rechnung, die Aufstellung der Zinszeiträume und Mahngebühren, der Gesamtbetrag und die Bankverbindung, auf Wunsch mit EPC-QR-Code (GiroCode) über den Gesamtbetrag.
 
-- **Drucken:** Button **„Mahnung drucken“** im Reiter Mahnungen der Rechnung. Er erzeugt das PDF der zuletzt versendeten Mahnstufe und öffnet es in einem neuen Tab. Es entsteht keine neue Stufe und keine Gebühr, die Zinsen laufen bis heute. Vor der ersten Mahnstufe ist der Button deaktiviert. In **Offene Posten** druckt die Massenaktion **„Mahnungen drucken“** alle ausgewählten Rechnungen in eine PDF-Datei.
+- **Drucken:** Button **„Mahnung drucken“** im Reiter Mahnungen der Rechnung. Er erzeugt das PDF der zuletzt versendeten Mahnstufe und öffnet es in einem neuen Tab. Es entsteht keine neue Stufe und keine Gebühr, die Zinsen laufen bis heute. Ist die nächste Stufe bereits fällig, wird der Button zu einem Menü: **„Aktuelle Stufe drucken“** oder **„<Stufe> erfassen und drucken“**. Die zweite Wahl erfasst die Stufe als per Post versendet (mit ihrer Gebühr) und druckt sie. Ist die nächste Stufe noch nicht fällig, druckt der Button einfach die aktuelle Stufe. Vor der ersten Mahnstufe ist der Button deaktiviert, außer die erste Stufe ist schon fällig. In **Offene Posten** druckt die Massenaktion **„Mahnungen drucken“** alle ausgewählten Rechnungen in eine PDF-Datei.
 - **Ablage:** bei den Dokumenten der Rechnung, Name `Datum der Mahnstufe_Rechnungsnummer_Stufe.pdf`, z. B. `2026-11-27_FA2611-0012_Zahlungserinnerung.pdf`. Die Rechnung selbst bleibt das Hauptdokument.
 - **Mit der E-Mail:** In den Mahnstufen unter „PDF anhängen“ die Option **„Mahnschreiben je Rechnung + Rechnung“** wählen. Beim Versand wird das PDF (mit der Gebühr der versendeten Stufe) erzeugt und mit der Rechnung angehängt. Die höhere Stufe entsteht weiterhin nur durch den Versand oder durch „Mahnung manuell erfasst“.
 - **Reiter „PDF-Vorlage“** in den Einstellungen: Vorlage aktivieren, als Standard setzen, Vorschau, Optionen (Rechnungsdatum, Verzugstage, Bereits bezahlt, Aufstellung, Bankverbindung ausblenden; EPC-QR-Code; Freitext der Fußzeile; Wasserzeichen). Logo, Rahmen, Schrift, Ränder und Farben kommen aus Start > Einstellungen > PDF.
@@ -96,7 +96,7 @@ Bei der Aktivierung werden drei Vorlagen in Deutsch, Englisch und Französisch a
 
 Ausführliche Schritt-für-Schritt-Anleitung (Einrichtung, automatischer Versand, Update, Deinstallation, Fehlersuche): **[INSTALL.md](INSTALL.md)**. Kurzfassung:
 
-1. Die ZIP-Datei `module_mahnung-1.1.3.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
+1. Die ZIP-Datei `module_mahnung-1.1.4.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
 2. Das Modul **Mahnung** (Finanzmodule) aktivieren und den Benutzern die Rechte geben.
 3. Für den automatischen Versand den Job „Mahnungen für offene Kundenrechnungen versenden“ unter **Start > Admin-Tools > Geplante Jobs** aktivieren. Den Erinnerungsjob von Dolibarr (`sendEmailsRemindersOnInvoiceDueDate`) deaktiviert lassen.
 
