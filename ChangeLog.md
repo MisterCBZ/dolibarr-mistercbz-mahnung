@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.8
+
+- Fix: the links of the description of the module (tab About, list of the modules) to INSTALL.md, docs/ANLEITUNG.md, the ChangeLog and the original documentation open them in the tab Guide of the setup; other files of the module open at their URL.
+
 ## 1.1.7
 
 - Guide: the columns of the tables of the PDF (widths, titles by language, default widths).

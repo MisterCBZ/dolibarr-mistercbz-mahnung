@@ -83,7 +83,7 @@ class modMahnung extends DolibarrModules
 		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.1.7';
+		$this->version = '1.1.8';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -635,5 +635,17 @@ class modMahnung extends DolibarrModules
 		$sql = array("DELETE FROM ".$this->db->prefix()."document_model WHERE nom IN ('mahnungnotice', 'mahnungstatement') AND type = 'company' AND entity = ".((int) $conf->entity),
 			"DELETE FROM ".$this->db->prefix()."document_model WHERE type = 'mahnung' AND entity = ".((int) $conf->entity));
 		return $this->_remove($sql, $options);
+	}
+
+	/**
+	 * Long description of the module (README.md), its links to the documents of the module opened in the setup
+	 *
+	 * @return string	HTML
+	 */
+	public function getDescLong()
+	{
+		dol_include_once('/mahnung/lib/mahnung.lib.php');
+
+		return mahnungFixDocLinks(parent::getDescLong());
 	}
 }

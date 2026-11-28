@@ -78,6 +78,6 @@ if (!isModEnabled('mahnung') || (!$user->hasRight('mahnung', 'read') && !$user->
 
 llxHeader('', $langs->trans('MahnungGuide'), '', '', 0, 0, '', '', '', 'mod-mahnung page-guide');
 print load_fiche_titre($langs->trans('MahnungGuide'), '', 'fa-bell');
-print mahnungGetGuideHtml();
+print mahnungGetDocHtml();
 llxFooter();
 $db->close();

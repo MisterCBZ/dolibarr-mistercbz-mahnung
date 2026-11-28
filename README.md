@@ -2,7 +2,7 @@
 
 Projekt: <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>
 
-**dolibarr-mahnung 1.1.7**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
+**dolibarr-mahnung 1.1.8**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
 
 > **Fork-Hinweis:** Dieses Modul ist ein Fork, initiiert von **Christoph Sareng** (<doli@vssi.de>), des freien Moduls **Relances** (technischer Name `dunning`, Version 1.7.0) von
 > **Maxime DION, [Guiltek](https://www.guiltek.fr)**: <https://github.com/guiltekmdion/dolibarr-relances>.
@@ -100,7 +100,7 @@ Eine ausführliche Anleitung zu allen Einstellungen und zur Bedienung, mit dem, 
 
 Ausführliche Schritt-für-Schritt-Anleitung (Einrichtung, automatischer Versand, Update, Deinstallation, Fehlersuche): **[INSTALL.md](INSTALL.md)**. Kurzfassung:
 
-1. Die ZIP-Datei `module_mahnung-1.1.7.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
+1. Die ZIP-Datei `module_mahnung-1.1.8.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
 2. Das Modul **Mahnung** (Finanzmodule) aktivieren und den Benutzern die Rechte geben.
 3. Für den automatischen Versand den Job „Mahnungen für offene Kundenrechnungen versenden“ unter **Start > Admin-Tools > Geplante Jobs** aktivieren. Den Erinnerungsjob von Dolibarr (`sendEmailsRemindersOnInvoiceDueDate`) deaktiviert lassen.
 

@@ -81,6 +81,8 @@ if (!$user->admin) {
 // Parameters
 $action = GETPOST('action', 'aZ09');
 $backtopage = GETPOST('backtopage', 'alpha');
+$doc = GETPOST('doc', 'alphanohtml');
+$doc = (in_array($doc, mahnungGetDocFiles(), true) ? $doc : 'docs/ANLEITUNG.md');
 
 
 /*
@@ -110,7 +112,10 @@ print load_fiche_titre($langs->trans($title), $linkback, 'title_setup');
 $head = mahnungAdminPrepareHead();
 print dol_get_fiche_head($head, 'guide', $langs->trans($title), 0, 'mahnung@mahnung');
 
-print mahnungGetGuideHtml();
+if ($doc != 'docs/ANLEITUNG.md') {	// Another document of the module, opened from a link: its name and the way back to the guide
+	print '<div class="opacitymedium marginbottomonly">'.dolPrintLabel($doc).' - <a href="'.$_SERVER['PHP_SELF'].'">'.$langs->trans('MahnungGuide').'</a></div>';
+}
+print mahnungGetDocHtml($doc);
 
 // Page end
 print dol_get_fiche_end();

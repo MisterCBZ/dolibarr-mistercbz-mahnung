@@ -104,16 +104,76 @@ function mahnungAdminPrepareHead()
 }
 
 /**
- * Guide of the settings and of the use of the module (docs/ANLEITUNG.md, in German) as HTML
+ * Documents of the module that the setup can show: the markdown files of its root and of its folder docs
  *
- * @return	string	HTML of the guide, empty if the file is missing
+ * @return	string[]	Paths relative to the folder of the module
  */
-function mahnungGetGuideHtml()
+function mahnungGetDocFiles()
+{
+	$root = dol_buildpath('/mahnung/', 0);
+	$files = array();
+	foreach (array_merge(glob($root.'*.md') ?: array(), glob($root.'docs/*.md') ?: array(), glob($root.'docs/*/*.md') ?: array()) as $path) {
+		$files[] = substr($path, strlen($root));
+	}
+
+	return $files;
+}
+
+/**
+ * Links of a document of the module turned into links that work in Dolibarr: a markdown file of the module opens in the
+ * viewer of the setup, another file of the module (COPYING) at its own URL; links to web sites and anchors are kept
+ *
+ * @param	string	$html		HTML of the document
+ * @param	string	$basedir	Folder of the document, relative to the folder of the module ('' for its root)
+ * @return	string				HTML with the links fixed
+ */
+function mahnungFixDocLinks($html, $basedir = '')
+{
+	$docs = mahnungGetDocFiles();
+
+	/**
+	 * @param string[] $matches	Link found: path, anchor
+	 * @return string			Link fixed
+	 */
+	$fix = function (array $matches) use ($basedir, $docs) {
+		if ($matches[1] === '') {	// An anchor of the page
+			return $matches[0];
+		}
+		$parts = array();
+		foreach (explode('/', ($basedir !== '' ? $basedir.'/' : '').$matches[1]) as $part) {	// The path from the folder of the module
+			if ($part === '..') {
+				array_pop($parts);
+			} elseif ($part !== '' && $part !== '.') {
+				$parts[] = $part;
+			}
+		}
+		$path = implode('/', $parts).(substr($matches[1], -1) === '/' ? '/README.md' : '');
+		$path = ltrim($path, '/');
+		if (in_array($path, $docs, true)) {
+			return 'href="'.dol_buildpath('/mahnung/admin/guide.php', 1).'?doc='.urlencode($path).(isset($matches[2]) ? $matches[2] : '').'"';
+		}
+
+		return 'href="'.dol_buildpath('/mahnung/'.$path, 1).'"';
+	};
+
+	return (string) preg_replace_callback('/href="([^"#:?]*)(#[^"]*)?"/', $fix, $html);
+}
+
+/**
+ * A document of the module as HTML, its links fixed: by default the guide of the settings and of the use (docs/ANLEITUNG.md, in German)
+ *
+ * @param	string	$doc	Path of the markdown file, relative to the folder of the module (one of mahnungGetDocFiles())
+ * @return	string			HTML of the document, empty if it is not a document of the module
+ */
+function mahnungGetDocHtml($doc = 'docs/ANLEITUNG.md')
 {
 	require_once DOL_DOCUMENT_ROOT.'/core/lib/parsemd.lib.php';
 
-	$file = dol_buildpath('/mahnung/docs/ANLEITUNG.md', 0);
-	$content = (is_readable($file) ? (string) file_get_contents($file) : '');
+	if (!in_array($doc, mahnungGetDocFiles(), true)) {
+		return '';
+	}
+	$content = (string) file_get_contents(dol_buildpath('/mahnung/'.$doc, 0));
+	$dir = dirname($doc);
 
-	return ($content === '' ? '' : '<div class="mahnung-guide">'.dolMd2Html($content).'</div>');
+	return ($content === '' ? '' : '<div class="mahnung-guide">'.mahnungFixDocLinks(dolMd2Html($content), $dir === '.' ? '' : $dir).'</div>');
 }
