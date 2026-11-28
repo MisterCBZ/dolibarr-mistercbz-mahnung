@@ -182,7 +182,7 @@ class MahnungTest extends CommonClassTest
 
 		$module = new modMahnung($db);
 
-		$this->assertSame(array('1.1.6', 'Christoph Sareng (fork of Relances, Guiltek)', array('index', 'emailtemplates'), 1, array(8, 1)), array($module->version, $module->editor_name, $module->module_parts['hooks'], $module->module_parts['substitutions'], $module->phpmin));
+		$this->assertSame(array('1.1.7', 'Christoph Sareng (fork of Relances, Guiltek)', array('index', 'emailtemplates'), 1, array(8, 1)), array($module->version, $module->editor_name, $module->module_parts['hooks'], $module->module_parts['substitutions'], $module->phpmin));
 		$this->assertTrue((bool) $db->query("SELECT rowid FROM ".$db->prefix()."mahnung_level"), 'Enabling the module creates its table: '.$db->lasterror());
 		$this->assertSame(0, $module->cronjobs[0]['status']);
 		$this->assertSame(array('MAHNUNG_START_DATE', 0), array($module->const[0][0], $module->const[0][6]), 'Kept when the module is disabled for an update: the reminders go on');

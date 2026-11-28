@@ -1,10 +1,10 @@
 # Mahnung für Dolibarr – Anleitung zu Einstellungen und Bedienung
 
-Stand: Version 1.1.6
+Stand: Version 1.1.7
 
 ## Überblick: wie das Modul arbeitet
 
-Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.6 auf Dolibarr 24.
+Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.7 auf Dolibarr 24.
 
 - **Mahnstufen** sind feste Schritte, z. B. Zahlungserinnerung, 1. Mahnung, letzte Mahnung. Jede Stufe hat einen Abstand in Tagen zur Fälligkeit, eine E-Mail-Vorlage, eine Gebühr für Firmen und eine für Privatkunden.
 - **Das Gedächtnis sind Kalenderereignisse.** Jede versendete oder von Hand erfasste Mahnung legt an der Rechnung ein Ereignis an. Daraus liest das Modul, welche Stufe erreicht ist, wann sie erreicht wurde und welche Gebühren angefallen sind. Löscht man ein solches Ereignis im Kalender, gilt die Mahnung als nicht versendet.
@@ -79,13 +79,25 @@ Das Modul bringt die Vorlage **mahnungsponge** mit, abgeleitet von der Rechnungs
 
 ### Spalten der Tabellen
 
-Unter den Optionen stellen Sie für jede Spalte der Rechnungstabelle und der Aufstellung die Breite und die Bezeichnung ein.
+Unter den Optionen stellen Sie für jede Spalte der Rechnungstabelle und der Aufstellung die Breite in mm und die Bezeichnung je Kundensprache ein. Leere Felder behalten die bisherigen Werte.
 
 | Einstellung | Was genau passiert |
 | --- | --- |
-| Breite (mm) | Gilt für alle Sprachen. Leer = Standardbreite, sie steht grau im Feld: Rechnung = Rest, Rechnungsdatum, Fälligkeit und Verzugstage je 26, Betrag und Bereits bezahlt je 27, Offen 28; Aufstellung: Datum 49, Beschreibung = Rest, Betrag 27. Spalten mit „Rest“ oder 0 teilen sich den restlichen Platz der Seite, mindestens 10 mm. Sind alle Spalten zusammen breiter als die Seite, oder hat keine „Rest“, werden alle Breiten im Verhältnis auf die Seitenbreite gebracht. Ausgeblendete Spalten geben ihren Platz an die Spalte „Rest“ ab. |
-| Sprache | Wählt die Kundensprache, deren Bezeichnungen Sie bearbeiten. Darunter stehen die Sprachen, die schon eigene Bezeichnungen haben. |
+| Breite (mm) | Gilt für alle Sprachen. Leer = Standardbreite, sie steht grau im Feld. Spalten mit „Rest“ oder 0 teilen sich den restlichen Platz der Seite, mindestens 10 mm je Spalte. Sind alle Spalten zusammen breiter als die Seite, oder hat keine „Rest“, werden alle Breiten im Verhältnis auf die Seitenbreite gebracht: Die Tabelle ist immer so breit wie die Seite. Ausgeblendete Spalten geben ihren Platz an die Spalte „Rest“ ab. |
+| Sprache | Wählt die Kundensprache, deren Bezeichnungen Sie bearbeiten. Darunter stehen die Sprachen, die schon eigene Bezeichnungen haben, als Links. |
 | Eigene Bezeichnung | Ersetzt die Standardbezeichnung der Spalte in PDFs für Kunden dieser Sprache. Leer = Standardbezeichnung, sie steht links und grau im Feld. Hat eine Sprache keine eigenen Bezeichnungen, gelten die derselben Sprache eines anderen Landes (de_AT nutzt de_DE), sonst die Standardbezeichnungen. Sind alle Felder einer Sprache leer, wird sie aus der Liste entfernt. |
+
+| Tabelle | Spalte | Standardbreite bei A4 mit 10 mm Rand |
+| --- | --- | --- |
+| Rechnung | Rechnung | Rest (bei allen Spalten 30 mm) |
+| Rechnung | Rechnungsdatum, Fälligkeit, Verzugstage | je 26 mm |
+| Rechnung | Betrag, Bereits bezahlt | je 27 mm |
+| Rechnung | Offen | 28 mm |
+| Aufstellung | Datum | 49 mm |
+| Aufstellung | Beschreibung | Rest |
+| Aufstellung | Betrag | 27 mm |
+
+Die Spaltenbezeichnungen sind unabhängig von den Texten im Reiter „PDF-Texte“: Dort stehen Überschrift, Einleitung und Schluss, hier nur die Köpfe der Tabellen.
 
 ### Aufbau des PDFs
 

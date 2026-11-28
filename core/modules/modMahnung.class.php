@@ -83,7 +83,7 @@ class modMahnung extends DolibarrModules
 		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.1.6';
+		$this->version = '1.1.7';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 

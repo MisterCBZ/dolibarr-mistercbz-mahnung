@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.7
+
+- Guide: the columns of the tables of the PDF (widths, titles by language, default widths).
+
 ## 1.1.6
 
 - PDF model: width in mm and title by language of the customer of each column of the tables (invoice and detail of the penalties), in the tab "PDF model". Empty = the default width and title as before; a language without its own titles uses the same language of another country, else the default titles.
