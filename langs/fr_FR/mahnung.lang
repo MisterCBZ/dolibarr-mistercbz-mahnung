@@ -230,3 +230,13 @@ MahnungPrintCurrent=Imprimer le niveau actuel (%s)
 MahnungPrintRaise=Enregistrer %s et imprimer
 MahnungPrintedByPost=Par courrier (imprimé)
 MahnungGuide=Guide (en allemand)
+MahnungPdfColumns=Colonnes des tableaux
+MahnungPdfColumnsHelp=Largeur en mm pour toutes les langues. Vide = largeur par défaut (indication grisée). Les colonnes de largeur « Reste » ou 0 se partagent le reste de la page. Si les colonnes sont ensemble plus larges que la page, ou si aucune n'a la largeur « Reste », toutes les largeurs sont ramenées à la page. Les colonnes masquées laissent leur largeur à la colonne « Reste ». À droite les titres par langue du client : vide = titre par défaut. Une langue sans titres propres prend ceux de la même langue d'un autre pays, sinon les titres par défaut.
+MahnungPdfColumn=Colonne
+MahnungPdfColumnWidth=Largeur
+MahnungPdfColumnRest=Reste
+MahnungPdfColumnDefault=Titre par défaut (%s)
+MahnungPdfColumnTitle=Titre propre
+MahnungPdfColumnLangs=Titres propres pour :
+MahnungPdfTableInvoice=Facture
+MahnungPdfTablePenalties=Détail

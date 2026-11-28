@@ -230,3 +230,13 @@ MahnungPrintCurrent=Print the current level (%s)
 MahnungPrintRaise=Record %s and print
 MahnungPrintedByPost=By post (printed)
 MahnungGuide=Guide (German)
+MahnungPdfColumns=Columns of the tables
+MahnungPdfColumnsHelp=Width in mm for all languages. Empty = default width (placeholder). The columns with the width "Rest" or 0 share the rest of the page. If the columns are wider than the page together, or none has the width "Rest", all the widths are scaled to the page. Hidden columns leave their width to the column "Rest". On the right the titles by language of the customer: empty = default title. A language without its own titles uses those of the same language of another country, else the default titles.
+MahnungPdfColumn=Column
+MahnungPdfColumnWidth=Width
+MahnungPdfColumnRest=Rest
+MahnungPdfColumnDefault=Default title (%s)
+MahnungPdfColumnTitle=Own title
+MahnungPdfColumnLangs=Own titles for:
+MahnungPdfTableInvoice=Invoice
+MahnungPdfTablePenalties=Detail

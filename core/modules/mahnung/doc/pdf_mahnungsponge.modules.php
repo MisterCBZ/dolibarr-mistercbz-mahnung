@@ -49,6 +49,15 @@ dol_include_once('/mahnung/class/mahnung.class.php');
 class pdf_mahnungsponge extends pdf_sponge
 {
 	/**
+	 * Columns of the tables: translation key of the default title, default width in mm (0 = the rest of the width of the page)
+	 */
+	const COLUMNS = array(
+		'ref' => array('Invoice', 0), 'datef' => array('DateInvoice', 26), 'datedue' => array('DateDue', 26), 'dayslate' => array('MahnungDaysLate', 26),
+		'total' => array('AmountTTC', 27), 'paid' => array('AlreadyPaid', 27), 'remain' => array('RemainderToPay', 28),
+		'date' => array('Date', 49), 'description' => array('Description', 0), 'amount' => array('Amount', 27),
+	);
+
+	/**
 	 * @var ?stdClass Invoice as returned by Mahnung::getInvoices()
 	 */
 	public $row = null;
@@ -227,6 +236,85 @@ class pdf_mahnungsponge extends pdf_sponge
 	}
 
 	/**
+	 * Titles of the columns of the setup in a language: the language, else the same language of another country, else none (the default titles)
+	 *
+	 * @param	string	$lang	Language code (de_DE)
+	 * @return	array<string,string>	Titles by key of column
+	 */
+	public static function getColumnLabels($lang)
+	{
+		$all = json_decode(getDolGlobalString('MAHNUNG_PDF_COL_LABELS'), true);
+		if (!is_array($all)) {
+			return array();
+		}
+		$found = (isset($all[$lang]) && is_array($all[$lang]) ? $all[$lang] : array());
+		$main = explode('_', $lang)[0].'_';
+		foreach ($all as $code => $labels) {	// Another country of the language
+			if (!$found && strpos((string) $code, $main) === 0 && is_array($labels)) {
+				$found = $labels;
+			}
+		}
+
+		$labels = array();
+		foreach ($found as $key => $label) {
+			if ((string) $label !== '') {
+				$labels[(string) $key] = (string) $label;
+			}
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * Widths of the columns of the setup in mm, the default ones when not set (0 = the rest of the width of the page)
+	 *
+	 * @return	array<string,float>	Widths by key of column
+	 */
+	public static function getColumnWidths()
+	{
+		$setup = json_decode(getDolGlobalString('MAHNUNG_PDF_COL_WIDTHS'), true);
+		$widths = array();
+		foreach (self::COLUMNS as $key => $column) {
+			$widths[$key] = (float) (is_array($setup) && isset($setup[$key]) && is_numeric($setup[$key]) ? $setup[$key] : $column[1]);
+		}
+
+		return $widths;
+	}
+
+	/**
+	 * Title and width (in % of the table) of the columns shown: the columns without width share the rest of the page;
+	 * if none is left, or the widths are wider than the page, all the widths are scaled to the page
+	 *
+	 * @param	string[]	$keys			Keys of the columns shown, in their order
+	 * @param	Translate	$outputlangs	Language of the document
+	 * @return	array<string,array{0:string,1:float}>	Title and width by key
+	 */
+	protected function getColumnSetup(array $keys, Translate $outputlangs)
+	{
+		$page = (float) ($this->page_largeur - $this->marge_gauche - $this->marge_droite);
+		$labels = self::getColumnLabels((string) $outputlangs->defaultlang);
+		$widths = array_intersect_key(self::getColumnWidths(), array_flip($keys));
+		$free = array();
+		foreach ($widths as $key => $width) {
+			if ($width <= 0) {
+				$free[] = $key;
+			}
+		}
+		$rest = $page - array_sum($widths);
+		foreach ($free as $key) {	// At least 10 mm each
+			$widths[$key] = max(10.0, $rest / count($free));
+		}
+		$sum = array_sum($widths);
+		$setup = array();
+		foreach ($keys as $key) {
+			$width = ($sum > 0 && ($sum > $page || !$free) ? $widths[$key] * $page / $sum : $widths[$key]);
+			$setup[$key] = array($labels[$key] ?? $outputlangs->transnoentities(self::COLUMNS[$key][0]), round($width * 100 / $page, 2));
+		}
+
+		return $setup;
+	}
+
+	/**
 	 * Colour of the titles of the tables, the one of the setup of the PDF
 	 *
 	 * @return	string		Colour #rrggbb
@@ -253,31 +341,31 @@ class pdf_mahnungsponge extends pdf_sponge
 		$installment = ((string) ($row->installment ?? '') !== '');
 		$ref = dolPrintLabel($object->ref).($object->ref_client ? '<br><span style="font-size: smaller">'.dolPrintLabel($object->ref_client).'</span>' : '');
 		$ref .= ($installment ? '<br>'.dolPrintLabel($outputlangs->transnoentitiesnoconv('MahnungInstallmentOf', dol_print_date($row->refdate, 'day', 'tzserver', $outputlangs))) : '');
-		// Columns: title, value, alignment, shown; the setup hides the invoice date, the days late and the amount paid
+		// Columns: value, alignment, shown; the setup hides the invoice date, the days late and the amount paid
 		$columns = array(
-			array($outputlangs->transnoentities('Invoice'), $ref, 'left', true),
-			array($outputlangs->transnoentities('DateInvoice'), dol_print_date($object->date, 'day', false, $outputlangs, true), 'left', !getDolGlobalInt('MAHNUNG_PDF_HIDE_DATEF')),
-			array($outputlangs->transnoentities('DateDue'), dol_print_date($row->refdate, 'day', 'tzserver', $outputlangs), 'left', true),
-			array($outputlangs->transnoentities('MahnungDaysLate'), (string) max(0, $amounts['days']), 'right', !getDolGlobalInt('MAHNUNG_PDF_HIDE_DAYSLATE')),
-			array($outputlangs->transnoentities('AmountTTC'), price($installment ? $row->mc_installments : $row->mc_total, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', true),
-			array($outputlangs->transnoentities('AlreadyPaid'), price($installment ? $row->mc_installments - $row->mc_remain : $row->mc_paid, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', !getDolGlobalInt('MAHNUNG_PDF_HIDE_PAID')),
-			array($outputlangs->transnoentities('RemainderToPay'), price($row->mc_remain, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', true),
+			'ref' => array($ref, 'left', true),
+			'datef' => array(dol_print_date($object->date, 'day', false, $outputlangs, true), 'left', !getDolGlobalInt('MAHNUNG_PDF_HIDE_DATEF')),
+			'datedue' => array(dol_print_date($row->refdate, 'day', 'tzserver', $outputlangs), 'left', true),
+			'dayslate' => array((string) max(0, $amounts['days']), 'right', !getDolGlobalInt('MAHNUNG_PDF_HIDE_DAYSLATE')),
+			'total' => array(price($installment ? $row->mc_installments : $row->mc_total, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', true),
+			'paid' => array(price($installment ? $row->mc_installments - $row->mc_remain : $row->mc_paid, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', !getDolGlobalInt('MAHNUNG_PDF_HIDE_PAID')),
+			'remain' => array(price($row->mc_remain, 0, $outputlangs, 1, -1, 'MT', $row->currency), 'right', true),
 		);
 		/**
-		 * @param array{0:string,1:string,2:string,3:bool} $column	Column
-		 * @return bool												True if shown
+		 * @param array{0:string,1:string,2:bool} $column	Column
+		 * @return bool										True if shown
 		 */
 		$shown = function (array $column) {
-			return $column[3];
+			return $column[2];
 		};
-		$columns = array_values(array_filter($columns, $shown));
-		$width = floor(100 / count($columns));
+		$columns = array_filter($columns, $shown);
+		$setup = $this->getColumnSetup(array_keys($columns), $outputlangs);
 		$titles = '';
 		$values = '';
-		foreach ($columns as $i => $column) {	// The first column gets the rest of the width
-			$cell = ' width="'.($i ? $width : 100 - $width * (count($columns) - 1)).'%" align="'.$column[2].'"';
-			$titles .= '<td'.$cell.'>'.dolPrintLabel($column[0]).'</td>';
-			$values .= '<td'.$cell.'>'.$column[1].'</td>';
+		foreach ($columns as $key => $column) {
+			$cell = ' width="'.$setup[$key][1].'%" align="'.$column[1].'"';
+			$titles .= '<td'.$cell.'>'.dolPrintLabel($setup[$key][0]).'</td>';
+			$values .= '<td'.$cell.'>'.$column[0].'</td>';
 		}
 
 		return '<table cellpadding="3" border="0" style="border-bottom: 0.2px solid #808080"><tr style="background-color: '.$this->getTitleColor().'; font-weight: bold">'.$titles.'</tr><tr>'.$values.'</tr></table><br>';
@@ -298,8 +386,9 @@ class pdf_mahnungsponge extends pdf_sponge
 			return '';
 		}
 		$html = '<table cellpadding="3" border="0" style="border-bottom: 0.2px solid #808080"><tr style="background-color: '.$this->getTitleColor().'; font-weight: bold">';
-		$html .= '<td width="26%">'.$outputlangs->transnoentities('Date').'</td><td width="60%">'.$outputlangs->transnoentities('Description').'</td>';
-		$html .= '<td width="14%" align="right">'.$outputlangs->transnoentities('Amount').'</td></tr>';
+		$setup = $this->getColumnSetup(array('date', 'description', 'amount'), $outputlangs);
+		$html .= '<td width="'.$setup['date'][1].'%">'.dolPrintLabel($setup['date'][0]).'</td><td width="'.$setup['description'][1].'%">'.dolPrintLabel($setup['description'][0]).'</td>';
+		$html .= '<td width="'.$setup['amount'][1].'%" align="right">'.dolPrintLabel($setup['amount'][0]).'</td></tr>';
 		foreach ($detail['interest'] as $segment) {
 			$html .= '<tr><td>'.dol_print_date($segment['from'], 'day', 'tzserver', $outputlangs).' - '.dol_print_date($segment['to'], 'day', 'tzserver', $outputlangs).'</td>';
 			$html .= '<td>'.dolPrintLabel($outputlangs->transnoentitiesnoconv('MahnungInterestPeriod', price($segment['base'], 0, $outputlangs, 1, -1, 'MT', $conf->currency), (string) $segment['days'], price($detail['rate'], 0, $outputlangs))).'</td>';

@@ -228,3 +228,13 @@ MahnungPrintCurrent=Aktuelle Stufe drucken (%s)
 MahnungPrintRaise=%s erfassen und drucken
 MahnungPrintedByPost=Per Post (gedruckt)
 MahnungGuide=Anleitung
+MahnungPdfColumns=Spalten der Tabellen
+MahnungPdfColumnsHelp=Breite in mm für alle Sprachen. Leer = Standardbreite (Platzhalter). Spalten mit der Breite „Rest“ oder 0 teilen sich den verbleibenden Platz der Seite. Sind die Spalten zusammen breiter als die Seite, oder hat keine die Breite „Rest“, werden alle Breiten im Verhältnis auf die Seitenbreite gebracht. Ausgeblendete Spalten geben ihren Platz an die Spalte „Rest“. Rechts die Bezeichnungen je Sprache des Kunden: leer = Standardbezeichnung. Für eine Sprache ohne eigene Bezeichnungen gelten die derselben Sprache eines anderen Landes, sonst die Standardbezeichnungen.
+MahnungPdfColumn=Spalte
+MahnungPdfColumnWidth=Breite
+MahnungPdfColumnRest=Rest
+MahnungPdfColumnDefault=Standardbezeichnung (%s)
+MahnungPdfColumnTitle=Eigene Bezeichnung
+MahnungPdfColumnLangs=Eigene Bezeichnungen für:
+MahnungPdfTableInvoice=Rechnung
+MahnungPdfTablePenalties=Aufstellung
