@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.10
+
+- README: link to the current release and its zip. First release since 1.0.10, with all the changes of 1.1.0 to 1.1.9.
+
 ## 1.1.9
 
 - New: the setting "customers without interest nor fees" is replaced by two tags, "no fees" and "no interest": a customer with both owes neither. Customers of a tag are reminded as usual.
