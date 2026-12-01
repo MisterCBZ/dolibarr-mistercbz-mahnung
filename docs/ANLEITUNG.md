@@ -1,10 +1,10 @@
 # Mahnung für Dolibarr – Anleitung zu Einstellungen und Bedienung
 
-Stand: Version 1.1.10
+Stand: Version 1.1.11
 
 ## Überblick: wie das Modul arbeitet
 
-Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.10 auf Dolibarr 24.
+Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.11 auf Dolibarr 24.
 
 - **Mahnstufen** sind feste Schritte, z. B. Zahlungserinnerung, 1. Mahnung, letzte Mahnung. Jede Stufe hat einen Abstand in Tagen zur Fälligkeit, eine E-Mail-Vorlage, eine Gebühr für Firmen und eine für Privatkunden.
 - **Das Gedächtnis sind Kalenderereignisse.** Jede versendete oder von Hand erfasste Mahnung legt an der Rechnung ein Ereignis an. Daraus liest das Modul, welche Stufe erreicht ist, wann sie erreicht wurde und welche Gebühren angefallen sind. Löscht man ein solches Ereignis im Kalender, gilt die Mahnung als nicht versendet.

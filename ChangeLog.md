@@ -5,6 +5,10 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.11
+
+- The installation zip of the current version is in the folder release of the project, linked from the README (not in the zip itself).
+
 ## 1.1.10
 
 - README: link to the current release and its zip. First release since 1.0.10, with all the changes of 1.1.0 to 1.1.9.
