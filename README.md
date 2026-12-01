@@ -2,7 +2,7 @@
 
 Projekt: <https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung>
 
-**dolibarr-mahnung 1.1.8**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
+**dolibarr-mahnung 1.1.9**, Modul für Dolibarr ERP & CRM, GPL v3 oder später.
 
 > **Fork-Hinweis:** Dieses Modul ist ein Fork, initiiert von **Christoph Sareng** (<doli@vssi.de>), des freien Moduls **Relances** (technischer Name `dunning`, Version 1.7.0) von
 > **Maxime DION, [Guiltek](https://www.guiltek.fr)**: <https://github.com/guiltekmdion/dolibarr-relances>.
@@ -46,7 +46,7 @@ Unter **Start > Einstellungen > Module > Mahnung**:
 1. **Jahreszinssatz Verzugszinsen, Firmenkunden (%)**: z. B. Basiszinssatz + 9 Prozentpunkte (§ 288 Abs. 2 BGB). Leer = keine Zinsen.
 2. **Jahreszinssatz Verzugszinsen, Privatkunden (%)**: z. B. Basiszinssatz + 5 Prozentpunkte (§ 288 Abs. 1 BGB). Leer = Satz der Firmenkunden.
 3. **Verzugszinsen ab Mahnstufe**: die Stufe, ab der Zinsen verlangt werden, oder „Ab Fälligkeit“.
-4. **Kunden ohne Zinsen und Gebühren**: ein Schlagwort (Modul Kategorien).
+4. **Schlagwörter** (Modul Kategorien): „nie mahnen“, „keine Gebühren“, „keine Zinsen“. Beim Aktivieren werden leere Felder mit „Mahnung: nie mahnen“, „Mahnung: keine Gebühren“ und „Mahnung: keine Zinsen“ gefüllt (englisch bei anderer Standardsprache), die bei Bedarf angelegt werden. War Kategorien beim Aktivieren aus: Kategorien aktivieren, dann Mahnung deaktivieren und wieder aktivieren.
 5. **Mahnstufen**: Tage nach Fälligkeit, Bezeichnung, Empfänger, E-Mail-Vorlage, PDF-Anhang, **Gebühr Firmen**, **Gebühr Privat**, aktiv.
 
 Der Basiszinssatz ändert sich halbjährlich (1. Januar und 1. Juli). Das Modul rechnet mit dem eingetragenen Satz, passen Sie ihn also selbst an.
@@ -100,7 +100,7 @@ Eine ausführliche Anleitung zu allen Einstellungen und zur Bedienung, mit dem, 
 
 Ausführliche Schritt-für-Schritt-Anleitung (Einrichtung, automatischer Versand, Update, Deinstallation, Fehlersuche): **[INSTALL.md](INSTALL.md)**. Kurzfassung:
 
-1. Die ZIP-Datei `module_mahnung-1.1.8.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
+1. Die ZIP-Datei `module_mahnung-1.1.9.zip` unter **Start > Einstellungen > Module > Externes Modul installieren** hochladen. Alternativ den Ordner `mahnung` nach `htdocs/custom/mahnung` entpacken.
 2. Das Modul **Mahnung** (Finanzmodule) aktivieren und den Benutzern die Rechte geben.
 3. Für den automatischen Versand den Job „Mahnungen für offene Kundenrechnungen versenden“ unter **Start > Admin-Tools > Geplante Jobs** aktivieren. Den Erinnerungsjob von Dolibarr (`sendEmailsRemindersOnInvoiceDueDate`) deaktiviert lassen.
 

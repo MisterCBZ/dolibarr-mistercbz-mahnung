@@ -31,6 +31,7 @@ MahnungNbDaysHelp=Ein negativer Wert versendet die Erinnerung vor dem Fälligkei
 MahnungRecipient=Empfänger (Kontaktart, sonst E-Mail des Geschäftspartners)
 MahnungPerCustomer=Eine E-Mail pro Kunde
 MahnungExcludedCategory=Kunden mit diesem Schlagwort/dieser Kategorie werden nie gemahnt
+MahnungExcludedCategoryHelp=Beim Aktivieren des Moduls wird ein leeres Feld mit dem Schlagwort „Mahnung: nie mahnen“ gefüllt (bei anderer Standardsprache „Dunning: never“), das bei Bedarf angelegt wird.
 MahnungCoreJobEnabled=Der geplante Job %s ist aktiv: Deaktivieren Sie ihn, sonst werden Erinnerungen doppelt versendet.
 MahnungErrorSameDays=Zwei Stufen können nicht dieselbe Anzahl Tage haben. Um die Tage zweier Stufen zu tauschen, speichern Sie zuerst eine davon mit einer freien Anzahl Tage.
 MahnungKeysHelp=Platzhalter für die E-Mail-Vorlagen der Stufen: __MAHNUNG_LEVEL__ (Name der Stufe), __MAHNUNG_DAYS_LATE__ (Verzugstage der ältesten Rechnung), __MAHNUNG_INVOICES__ (Tabelle der Rechnungen der E-Mail, mit Zahlungslinks, wenn Online-Zahlung eingerichtet ist), __MAHNUNG_TOTAL_REMAIN__ (offener Gesamtbetrag), __MAHNUNG_PENALTIES__, __MAHNUNG_FEES__, __MAHNUNG_TOTAL_WITH_PENALTIES__ und __MAHNUNG_PENALTIES_TEXT__ (Verzugszinsen, Mahngebühren einschließlich der Gebühr der versendeten Stufe, Gesamtbetrag damit, und ein Satz dazu, leer wenn nichts anfällt). Übliche Platzhalter wie __REF__ oder __ONLINE_PAYMENT_URL__ funktionieren auch, aber in einer E-Mail mit mehreren Rechnungen beschreiben nur die __MAHNUNG_*__-Platzhalter alle Rechnungen.
@@ -67,7 +68,9 @@ MahnungFee=Gebühr Firmen
 MahnungFeeHelp=Mahngebühr, die beim Versand dieser Stufe an einen Firmenkunden berechnet wird. Die Gebühren werden addiert: Jede versendete Mahnung fügt die Gebühr ihrer Stufe hinzu. Leer = keine Gebühr.
 MahnungFeePrivate=Gebühr Privat
 MahnungFeePrivateHelp=Mahngebühr, die beim Versand dieser Stufe an einen Privatkunden (nicht als Firma erkannt) berechnet wird. Gegenüber Verbrauchern sind in Deutschland nur die tatsächlichen Kosten zulässig. Leer = keine Gebühr.
-MahnungNoPenaltyCategory=Kunden mit diesem Schlagwort/dieser Kategorie zahlen nie Zinsen oder Mahngebühren
+MahnungNoFeeCategory=Kunden mit diesem Schlagwort zahlen keine Mahngebühren
+MahnungNoInterestCategory=Kunden mit diesem Schlagwort zahlen keine Verzugszinsen
+MahnungPenaltyTagsHelp=Die Kunden werden normal gemahnt. Ein Kunde mit beiden Schlagwörtern zahlt weder Gebühren noch Zinsen. Beim Aktivieren des Moduls werden leere Felder mit den Schlagwörtern „Mahnung: keine Gebühren“ bzw. „Mahnung: keine Zinsen“ gefüllt (bei anderer Standardsprache „Dunning: no fees“ / „Dunning: no interest“), die bei Bedarf angelegt werden.
 MahnungPenalties=Verzugszinsen
 MahnungFees=Mahngebühren
 MahnungFeesNb=%s Mahnung(en) mit Gebühr

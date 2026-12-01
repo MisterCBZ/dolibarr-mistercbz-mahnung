@@ -81,7 +81,9 @@ $hookmanager->initHooks(array('mahnungsetup', 'globalsetup'));
 
 $formSetup = new FormSetup($db);
 if (isModEnabled('category')) {
-	$formSetup->newItem('MAHNUNG_EXCLUDED_CATEGORY')->setAsCategory('customer')->nameText = $langs->trans('MahnungExcludedCategory');
+	$item = $formSetup->newItem('MAHNUNG_EXCLUDED_CATEGORY')->setAsCategory('customer');
+	$item->nameText = $langs->trans('MahnungExcludedCategory');
+	$item->helpText = $langs->trans('MahnungExcludedCategoryHelp');
 }
 $mahnung = new Mahnung($db);
 $levels = $mahnung->fetchLevels();
@@ -107,7 +109,11 @@ $item = $formSetup->newItem('MAHNUNG_INTEREST_LEVEL')->setAsSelect($interestleve
 $item->nameText = $langs->trans('MahnungInterestLevel');
 $item->helpText = $langs->trans('MahnungInterestLevelHelp');
 if (isModEnabled('category')) {
-	$formSetup->newItem('MAHNUNG_NOPENALTY_CATEGORY')->setAsCategory('customer')->nameText = $langs->trans('MahnungNoPenaltyCategory');
+	foreach (array('MAHNUNG_NOFEE_CATEGORY' => 'MahnungNoFeeCategory', 'MAHNUNG_NOINTEREST_CATEGORY' => 'MahnungNoInterestCategory') as $name => $label) {
+		$item = $formSetup->newItem($name)->setAsCategory('customer');
+		$item->nameText = $langs->trans($label);
+		$item->helpText = $langs->trans('MahnungPenaltyTagsHelp');
+	}
 }
 
 

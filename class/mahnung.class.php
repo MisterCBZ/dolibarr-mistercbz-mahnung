@@ -338,11 +338,7 @@ class Mahnung
 		$sql .= " f.multicurrency_code, f.multicurrency_tx, f.multicurrency_total_ttc,";
 		$sql .= " f.retained_warranty, f.retained_warranty_date_limit,";
 		$sql .= " s.nom as socname, s.email, s.default_lang, s.tva_intra, s.siren, s.siret, s.ape, s.idprof4, s.idprof5, s.idprof6, s.euid, te.code as typent_code,";
-		if (getDolGlobalInt('MAHNUNG_NOPENALTY_CATEGORY') > 0) {	// Customers who never pay penalties
-			$sql .= " (SELECT COUNT(cs.fk_soc) FROM ".$this->db->prefix()."categorie_societe as cs WHERE cs.fk_soc = f.fk_soc AND cs.fk_categorie = ".getDolGlobalInt('MAHNUNG_NOPENALTY_CATEGORY').") as nopenalty,";
-		} else {
-			$sql .= " 0 as nopenalty,";
-		}
+		$sql .= $this->getTagSql('MAHNUNG_NOFEE_CATEGORY', 'nofee').", ".$this->getTagSql('MAHNUNG_NOINTEREST_CATEGORY', 'nointerest').",";	// Customers without fees, without interest
 		$sql .= " (SELECT SUM(pf.amount) FROM ".$this->db->prefix()."paiement_facture as pf WHERE pf.fk_facture = f.rowid) as paid,";
 		$sql .= " (SELECT SUM(rc.amount_ttc) FROM ".$this->db->prefix()."societe_remise_except as rc, ".$this->db->prefix()."facture as fs";
 		$sql .= " WHERE rc.fk_facture_source = fs.rowid AND rc.fk_facture = f.rowid AND fs.type IN (".$this->db->sanitize(Facture::TYPE_STANDARD.", ".Facture::TYPE_CREDIT_NOTE.", ".Facture::TYPE_SITUATION).")) as creditnotes,";
@@ -404,7 +400,8 @@ class Mahnung
 				$rows[(int) $obj->rowid] = array('id' => (int) $obj->rowid, 'ref' => $obj->ref, 'socid' => (int) $obj->fk_soc, 'socname' => $obj->socname,
 					'email' => (string) $obj->email, 'default_lang' => (string) $obj->default_lang, 'fk_projet' => (int) $obj->fk_projet,
 					'last_main_doc' => (string) $obj->last_main_doc, 'datef' => (int) $this->db->jdate($obj->datef), 'refdate' => $refdate, 'total_ttc' => (float) $obj->total_ttc, 'paid' => $paid, 'remain' => $remain,
-					'penaltysubject' => !$obj->nopenalty, 'iscompany' => ($companies[$obj->fk_soc] ??= $this->isACompany($obj)), 'penaltyinvoice' => 0,
+					'penaltysubject' => !($obj->nofee && $obj->nointerest), 'nofee' => (bool) $obj->nofee, 'nointerest' => (bool) $obj->nointerest,
+					'iscompany' => ($companies[$obj->fk_soc] ??= $this->isACompany($obj)), 'penaltyinvoice' => 0,
 					'currency' => $conf->currency, 'mc_rate' => 1.0, 'mc_total' => (float) $obj->total_ttc, 'mc_paid' => $paid, 'mc_remain' => $remain,
 					'installment' => '', 'installments' => array(), 'directdebit' => ((int) $obj->fk_mode_reglement == $this->getDirectDebitMode()),
 					'dues' => $dues, 'payments' => array());
@@ -556,11 +553,7 @@ class Mahnung
 		}
 		$sql = "SELECT f.rowid, f.ref, f.type, f.fk_soc, f.fk_projet, COALESCE(f.date_lim_reglement, f.datef) as refdate, f.total_ttc, f.retained_warranty, f.retained_warranty_date_limit,";
 		$sql .= " s.nom as socname, s.tva_intra, s.siren, s.siret, s.ape, s.idprof4, s.idprof5, s.idprof6, s.euid, te.code as typent_code,";
-		if (getDolGlobalInt('MAHNUNG_NOPENALTY_CATEGORY') > 0) {
-			$sql .= " (SELECT COUNT(cs.fk_soc) FROM ".$this->db->prefix()."categorie_societe as cs WHERE cs.fk_soc = f.fk_soc AND cs.fk_categorie = ".getDolGlobalInt('MAHNUNG_NOPENALTY_CATEGORY').") as nopenalty";
-		} else {
-			$sql .= " 0 as nopenalty";
-		}
+		$sql .= $this->getTagSql('MAHNUNG_NOFEE_CATEGORY', 'nofee').", ".$this->getTagSql('MAHNUNG_NOINTEREST_CATEGORY', 'nointerest');
 		$sql .= " FROM ".$this->db->prefix()."facture as f INNER JOIN ".$this->db->prefix()."societe as s ON s.rowid = f.fk_soc";
 		$sql .= " LEFT JOIN ".$this->db->prefix()."c_typent as te ON te.id = s.fk_typent";
 		$sql .= " WHERE f.rowid = ".((int) $invoiceid)." AND f.entity IN (".getEntity('invoice').")";
@@ -585,7 +578,8 @@ class Mahnung
 			}
 		}
 		$rows = array((int) $obj->rowid => array('id' => (int) $obj->rowid, 'ref' => $obj->ref, 'socid' => (int) $obj->fk_soc, 'socname' => $obj->socname, 'fk_projet' => (int) $obj->fk_projet,
-			'refdate' => $refdate, 'total_ttc' => (float) $obj->total_ttc, 'remain' => 0.0, 'penaltysubject' => !$obj->nopenalty, 'iscompany' => $this->isACompany($obj),
+			'refdate' => $refdate, 'total_ttc' => (float) $obj->total_ttc, 'remain' => 0.0, 'penaltysubject' => !($obj->nofee && $obj->nointerest),
+			'nofee' => (bool) $obj->nofee, 'nointerest' => (bool) $obj->nointerest, 'iscompany' => $this->isACompany($obj),
 			'penaltyinvoice' => 0, 'currency' => $conf->currency, 'mc_rate' => 1.0, 'installment' => '', 'installments' => array(), 'dues' => $dues, 'payments' => array(),
 			'last' => null, 'next' => null));
 		$this->markPenaltyInvoices($rows);
@@ -802,6 +796,22 @@ class Mahnung
 		}
 
 		return 0;
+	}
+
+	/**
+	 * Column of an SQL query of the invoices: 1 if the customer has the tag of a setting, else 0
+	 *
+	 * @param	string	$setting	Setting with the id of the tag (MAHNUNG_NOFEE_CATEGORY, MAHNUNG_NOINTEREST_CATEGORY)
+	 * @param	string	$alias		Name of the column
+	 * @return	string				SQL of the column, for the invoices f
+	 */
+	private function getTagSql($setting, $alias)
+	{
+		if (getDolGlobalInt($setting) <= 0) {
+			return " 0 as ".$alias;
+		}
+
+		return " (SELECT COUNT(cs.fk_soc) FROM ".$this->db->prefix()."categorie_societe as cs WHERE cs.fk_soc = f.fk_soc AND cs.fk_categorie = ".getDolGlobalInt($setting).") as ".$alias;
 	}
 
 	/**
@@ -1606,7 +1616,7 @@ class Mahnung
 		$paydate = dol_get_first_hour(dol_time_plus_duree($now, -20, 'd', 0, 'tzserver'));
 		$row = (object) array('id' => 0, 'ref' => 'SPECIMEN', 'socid' => 0, 'refdate' => $refdate, 'datef' => dol_time_plus_duree($refdate, -30, 'd', 0, 'tzserver'),
 			'total_ttc' => 1190.0, 'paid' => 190.0, 'remain' => 1000.0, 'currency' => $conf->currency, 'mc_rate' => 1.0, 'mc_total' => 1190.0, 'mc_paid' => 190.0, 'mc_remain' => 1000.0,
-			'installment' => '', 'installments' => array(), 'directdebit' => false, 'penaltysubject' => true, 'iscompany' => true, 'penaltyinvoice' => 0,
+			'installment' => '', 'installments' => array(), 'directdebit' => false, 'penaltysubject' => true, 'nofee' => false, 'nointerest' => false, 'iscompany' => true, 'penaltyinvoice' => 0,
 			'dues' => array(array($refdate, 1190.0)), 'payments' => array(array($paydate, 190.0)), 'last' => $level, 'lastdate' => $now,
 			'feelevels' => (empty($level->rowid) ? array() : array((int) $level->rowid)), 'feeevents' => (empty($level->rowid) ? array() : array(array((int) $level->rowid, $now))));
 
@@ -1750,7 +1760,7 @@ class Mahnung
 			$feelevels[] = (int) $sending->rowid;
 		}
 		$fees = 0.0;
-		foreach ($feelevels as $levelid) {
+		foreach (empty($row->nofee) ? $feelevels : array() as $levelid) {	// None for a customer of the tag without fees
 			$fee = $this->getLevelFee($levels, $levelid, $company);
 			if ($fee > 0) {
 				$fees += $fee;
@@ -1762,7 +1772,7 @@ class Mahnung
 		// Interest from the due date, once the level of the setup is reached
 		$rate = $this->getInterestRate($company);
 		$result['rate'] = $rate;
-		if ($rate > 0 && $this->isInterestDue($feelevels, $levels)) {
+		if ($rate > 0 && empty($row->nointerest) && $this->isInterestDue($feelevels, $levels)) {	// None for a customer of the tag without interest
 			if (isset($row->dues)) {	// Day by day on what is due and not paid
 				$result['penalties'] = (float) price2num(array_sum(array_column($this->computeInterestSegments($row->dues, $row->payments ?? array(), $now, $rate), 'amount')), 'MT');
 			} elseif ($days > 0) {	// An invoice without its timeline: on the rest to pay
@@ -1866,7 +1876,7 @@ class Mahnung
 		if (!$row->penaltysubject || !empty($row->penaltyinvoice)) {
 			return $detail;
 		}
-		foreach ($events as $event) {
+		foreach (empty($row->nofee) ? $events : array() as $event) {
 			$fee = $this->getLevelFee($levels, $event[0], $company);
 			if ($fee > 0) {
 				$detail['fees'][] = array('date' => (int) $event[1], 'level' => (string) $levels[$event[0]]->label, 'amount' => $fee);
@@ -1881,7 +1891,7 @@ class Mahnung
 			return $a['date'] <=> $b['date'];
 		};
 		usort($detail['fees'], $bydate);
-		if ($detail['rate'] > 0 && $this->isInterestDue(array_column($events, 0), $levels) && ($until != 'lastreminder' || $lastreminder)) {
+		if ($detail['rate'] > 0 && empty($row->nointerest) && $this->isInterestDue(array_column($events, 0), $levels) && ($until != 'lastreminder' || $lastreminder)) {
 			$dues = (isset($row->dues) ? $row->dues : array(array($row->refdate, (float) $row->remain)));
 			$detail['interest'] = $this->computeInterestSegments($dues, $row->payments ?? array(), $end, $detail['rate']);
 		}
@@ -2699,6 +2709,67 @@ class Mahnung
 		}
 
 		return $nb;
+	}
+
+	/**
+	 * Tags of the customers created by the activation, by setting: German name, English name
+	 */
+	const DEFAULT_TAGS = array(
+		'MAHNUNG_EXCLUDED_CATEGORY' => array('Mahnung: nie mahnen', 'Dunning: never'),
+		'MAHNUNG_NOFEE_CATEGORY' => array('Mahnung: keine Gebühren', 'Dunning: no fees'),
+		'MAHNUNG_NOINTEREST_CATEGORY' => array('Mahnung: keine Zinsen', 'Dunning: no interest'),
+	);
+
+	/**
+	 * On the activation of the module, when the module of the tags is enabled: for each setting of a tag still empty, the tag of the customers of
+	 * the same name in German or in English if it exists, else a new one, named in German if the default language is German, else in English
+	 *
+	 * @param	User	$user	Administrator enabling the module
+	 * @return	int				Number of settings filled, <0 if KO
+	 */
+	public function initTags(User $user)
+	{
+		global $conf, $langs;
+
+		if (!isModEnabled('category')) {
+			return 0;
+		}
+		require_once DOL_DOCUMENT_ROOT.'/categories/class/categorie.class.php';
+		$lang = getDolGlobalString('MAIN_LANG_DEFAULT', 'auto');
+		$german = (strpos($lang === 'auto' ? (string) $langs->defaultlang : $lang, 'de') === 0);
+		$type = (int) (new Categorie($this->db))->MAP_ID[Categorie::TYPE_CUSTOMER];
+		$filled = 0;
+		foreach (self::DEFAULT_TAGS as $setting => $names) {
+			if (getDolGlobalInt($setting) > 0) {	// Already chosen in the setup: kept
+				continue;
+			}
+			$sql = "SELECT rowid FROM ".$this->db->prefix()."categorie WHERE type = ".$type." AND entity IN (".getEntity('category').")";
+			$sql .= " AND label IN ('".$this->db->escape($names[0])."', '".$this->db->escape($names[1])."')".$this->db->order('rowid', 'ASC');
+			$resql = $this->db->query($sql);
+			if (!$resql) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+			$obj = $this->db->fetch_object($resql);
+			$id = ($obj ? (int) $obj->rowid : 0);
+			if (!$id) {
+				$tag = new Categorie($this->db);
+				$tag->label = $names[$german ? 0 : 1];
+				$tag->type = Categorie::TYPE_CUSTOMER;
+				$id = $tag->create($user);
+				if ($id <= 0) {
+					$this->error = $tag->error;
+					return -1;
+				}
+			}
+			if (dolibarr_set_const($this->db, $setting, (string) $id, 'chaine', 0, '', $conf->entity) <= 0) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+			$filled++;
+		}
+
+		return $filled;
 	}
 
 	/**

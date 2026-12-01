@@ -1,10 +1,10 @@
 # Mahnung für Dolibarr – Anleitung zu Einstellungen und Bedienung
 
-Stand: Version 1.1.8
+Stand: Version 1.1.9
 
 ## Überblick: wie das Modul arbeitet
 
-Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.8 auf Dolibarr 24.
+Das Modul mahnt offene Kundenrechnungen in Stufen, rechnet Mahngebühren und Verzugszinsen und erzeugt E-Mails und PDF-Mahnschreiben. Diese Anleitung beschreibt Version 1.1.9 auf Dolibarr 24.
 
 - **Mahnstufen** sind feste Schritte, z. B. Zahlungserinnerung, 1. Mahnung, letzte Mahnung. Jede Stufe hat einen Abstand in Tagen zur Fälligkeit, eine E-Mail-Vorlage, eine Gebühr für Firmen und eine für Privatkunden.
 - **Das Gedächtnis sind Kalenderereignisse.** Jede versendete oder von Hand erfasste Mahnung legt an der Rechnung ein Ereignis an. Daraus liest das Modul, welche Stufe erreicht ist, wann sie erreicht wurde und welche Gebühren angefallen sind. Löscht man ein solches Ereignis im Kalender, gilt die Mahnung als nicht versendet.
@@ -22,11 +22,12 @@ Hier legen Sie fest, wer gemahnt wird, was es kostet und in welchen Schritten ge
 
 | Einstellung | Was genau passiert |
 | --- | --- |
-| Kunden mit diesem Schlagwort werden nie gemahnt | Rechnungen dieser Kunden erscheinen nicht in der Arbeitsliste, der Job und der Massenversand übergehen sie. In „Offene Posten“ bleiben sie sichtbar. Das Schlagwort setzt auch die Massenaktion „Kunden vom Mahnwesen ausschließen“, mit einem Ereignis am Kunden. Entfernen Sie das Schlagwort auf der Kundenkarte, wird der Kunde wieder gemahnt. Benötigt das Modul Kategorien. |
+| Kunden mit diesem Schlagwort werden nie gemahnt | Rechnungen dieser Kunden erscheinen nicht in der Arbeitsliste, der Job und der Massenversand übergehen sie. In „Offene Posten“ bleiben sie sichtbar. Das Schlagwort setzt auch die Massenaktion „Kunden vom Mahnwesen ausschließen“, mit einem Ereignis am Kunden. Entfernen Sie das Schlagwort auf der Kundenkarte, wird der Kunde wieder gemahnt. Benötigt das Modul Kategorien. Beim Aktivieren wird ein leeres Feld mit „Mahnung: nie mahnen“ gefüllt, siehe Abschnitt „Schlagwörter“ unten. |
 | Jahreszinssatz Verzugszinsen, Firmenkunden (%) | Satz für Firmenkunden, z. B. Basiszinssatz + 9 Prozentpunkte (§ 288 Abs. 2 BGB). Komma oder Punkt sind erlaubt. Leer = keine Zinsen. Den Basiszinssatz passen Sie zum 1. Januar und 1. Juli selbst an. |
 | Jahreszinssatz Verzugszinsen, Privatkunden (%) | Satz für Kunden, die Dolibarr nicht als Firma erkennt, z. B. Basiszinssatz + 5 Prozentpunkte (§ 288 Abs. 1 BGB). Leer = es gilt der Satz der Firmenkunden. |
 | Verzugszinsen ab Mahnstufe | Ab welcher versendeten Stufe Zinsen verlangt werden. Ist diese Stufe oder eine spätere versendet, werden die Zinsen rückwirkend ab Fälligkeit berechnet. „Ab Fälligkeit“ = Zinsen unabhängig von der Stufe. |
-| Kunden ohne Zinsen und Gebühren | Kunden mit diesem Schlagwort werden normal gemahnt, zahlen aber weder Zinsen noch Mahngebühren. |
+| Kunden mit diesem Schlagwort zahlen keine Mahngebühren | Kunden mit diesem Schlagwort werden normal gemahnt und zahlen Verzugszinsen, aber keine Mahngebühren. Beim Aktivieren wird ein leeres Feld mit „Mahnung: keine Gebühren“ gefüllt. |
+| Kunden mit diesem Schlagwort zahlen keine Verzugszinsen | Kunden mit diesem Schlagwort werden normal gemahnt und zahlen Mahngebühren, aber keine Verzugszinsen. Beim Aktivieren wird ein leeres Feld mit „Mahnung: keine Zinsen“ gefüllt. Ein Kunde mit beiden Schlagwörtern zahlt weder Gebühren noch Zinsen. |
 
 ### Mahnstufen
 
@@ -49,6 +50,65 @@ Bei der ersten Aktivierung legt das Modul drei Stufen an: 3 Tage vor Fälligkeit
 ### E-Mail-Vorlagen der Mahnungen
 
 Die Tabelle zeigt alle Vorlagen vom Typ „Mahnungen (Modul Mahnung)“ mit Sprache, Betreff und den Stufen, die sie verwenden. Vorlagen des Moduls zeigen „Vom Modul versendet“. Eine von einem Benutzer angelegte Vorlage erscheint mit dem Button **Übernehmen**: Danach gehört sie dem Modul, ihr Besitzer wird entfernt und nur noch Administratoren können sie ändern. Erst dann kann sie versendet werden.
+
+## Schlagwörter: Kunden vom Mahnen, von Gebühren oder Zinsen ausnehmen
+
+Mit drei Schlagwörtern auf der Kundenkarte legen Sie fest, ob ein Kunde gemahnt wird und ob er Mahngebühren und Verzugszinsen zahlt. Jedes Schlagwort schaltet genau eine Sache ab, mehrere wirken zusammen.
+
+| Schlagwort (Deutsch) | Schlagwort (Englisch) | Gemahnt | Mahngebühren | Verzugszinsen |
+| --- | --- | --- | --- | --- |
+| Mahnung: nie mahnen | Dunning: never | nein | – | – |
+| Mahnung: keine Gebühren | Dunning: no fees | ja | nein | ja |
+| Mahnung: keine Zinsen | Dunning: no interest | ja | ja | nein |
+| „keine Gebühren“ und „keine Zinsen“ | „no fees“ und „no interest“ | ja | nein | nein |
+| kein Schlagwort | kein Schlagwort | ja | ja | ja |
+
+### Voraussetzung: das Modul Kategorien
+
+Schlagwörter gibt es nur mit dem Dolibarr-Modul **Kategorien** (Start > Einstellungen > Module, Suchbegriff „Kategorien“ oder „Schlagwörter“). Ohne dieses Modul fehlen die drei Felder in den Einstellungen, und alle Kunden werden gemahnt und zahlen Gebühren und Zinsen.
+
+### Was beim Aktivieren von Mahnung genau passiert
+
+Bei jeder Aktivierung von Mahnung, also auch beim Deaktivieren und erneuten Aktivieren nach einem Update, geht das Modul die drei Felder der Einstellungen durch:
+
+1. **Ist das Modul Kategorien nicht aktiv,** passiert nichts.
+2. **Ist das Feld schon gefüllt,** bleibt es, wie es ist. Ihre eigene Auswahl wird nie überschrieben, und für dieses Feld wird nichts angelegt.
+3. **Ist das Feld leer,** sucht Mahnung bei den Kunden-Schlagwörtern eines mit dem deutschen oder dem englischen Namen aus der Tabelle oben. Gibt es eines, wird es verwendet, nicht doppelt angelegt.
+4. **Gibt es keines,** legt Mahnung das Schlagwort an. Der Name richtet sich nach der Standardsprache der Installation (Start > Einstellungen > Anzeige): Deutsch ergibt die deutschen Namen, jede andere Sprache die englischen. Ist die Standardsprache „automatisch“, zählt die Sprache des Administrators, der aktiviert.
+5. **Das Feld wird mit diesem Schlagwort gefüllt.** Ab sofort gilt es für alle Kunden, denen Sie es geben.
+
+> **Wichtig: Kategorien erst nachträglich aktiviert?** War das Modul Kategorien beim Aktivieren von Mahnung nicht aktiv, wurden keine Schlagwörter angelegt. Aktivieren Sie dann zuerst **Kategorien**, danach **Mahnung einmal deaktivieren und wieder aktivieren**. Erst dabei entstehen die Schlagwörter und werden in die Einstellungen eingetragen. Einstellungen, Mahnstufen, Vorlagen und der Mahnverlauf bleiben beim Deaktivieren erhalten.
+
+Beim **Deaktivieren** von Mahnung bleiben die Schlagwörter und ihre Zuordnung zu den Kunden erhalten. Sie werden nie automatisch gelöscht.
+
+### Kunden markieren
+
+- **Auf der Kundenkarte:** Geschäftspartner öffnen, bearbeiten, im Feld **Schlagwörter/Kategorien (Kunden)** das gewünschte Schlagwort hinzufügen und speichern. Für alle drei Schlagwörter.
+- **Massenaktion für „nie mahnen“:** In der Arbeitsliste Rechnungen > Mahnungen Kunden auswählen und **„Kunden vom Mahnwesen ausschließen“** wählen. Das gibt ihnen das Schlagwort „nie mahnen“ und legt am Kunden ein Ereignis an. Für „keine Gebühren“ und „keine Zinsen“ gibt es keine Massenaktion, sie werden nur auf der Kundenkarte gesetzt.
+
+### Was sich je Schlagwort genau ändert
+
+| Stelle | nie mahnen | keine Gebühren | keine Zinsen |
+| --- | --- | --- | --- |
+| Arbeitsliste Mahnungen | Kunde fehlt | wie sonst, ohne Gebühren | wie sonst, ohne Zinsen |
+| Offene Posten | Rechnungen sichtbar, aber nicht gemahnt | Spalte Zinsen und Gebühren ohne Gebühren | Spalte Zinsen und Gebühren ohne Zinsen |
+| Job und Massenversand | übergehen den Kunden | versenden normal | versenden normal |
+| Reiter Mahnungen der Rechnung | nennt den Ausschluss als Grund | Zeile Zinsen und Gebühren und Aufstellung ohne Gebühren | ohne Zinsen |
+| E-Mail-Platzhalter | – | `__MAHNUNG_FEES__` = 0, Gesamtbetrag ohne Gebühren | `__MAHNUNG_PENALTIES__` = 0, Gesamtbetrag ohne Zinsen |
+| PDF-Mahnschreiben | – | Aufstellung und Gesamtblock ohne Gebühren | ohne Zinszeiträume und Zinsen |
+| Rechnung über Zinsen und Gebühren | – | nur Zinspositionen | nur Gebührenpositionen |
+
+Mit beiden Schlagwörtern „keine Gebühren“ und „keine Zinsen“ fällt nichts an. Dann lässt sich auch keine Rechnung über Zinsen und Gebühren erstellen.
+
+Die Mahnstufen laufen in allen Fällen außer „nie mahnen“ ganz normal weiter, es entfallen nur die Gebühren bzw. Zinsen.
+
+### Schlagwort wieder entfernen
+
+Nehmen Sie einem Kunden ein Schlagwort weg, gilt das sofort und auch rückwirkend für seine offenen Rechnungen. Nach „nie mahnen“ erscheint der Kunde wieder in der Arbeitsliste und wird mit der nächsten fälligen Stufe gemahnt. Nach „keine Gebühren“ zählen die Gebühren aller bisher versendeten Mahnungen wieder mit. Nach „keine Zinsen“ laufen die Zinsen wieder ab Fälligkeit. Ausnahme: Gibt es für eine Rechnung schon eine Rechnung über Zinsen und Gebühren, bleibt sie abgeschlossen.
+
+### Eigene Schlagwörter statt der automatischen
+
+Sie können in den drei Feldern jederzeit ein anderes Kunden-Schlagwort wählen, z. B. ein bereits genutztes. Die automatisch angelegten Schlagwörter bleiben dann ungenutzt bestehen und lassen sich unter Geschäftspartner > Schlagwörter löschen. Wird ein Feld später geleert, füllt die nächste Aktivierung es wieder mit dem Standard-Schlagwort.
 
 ## Reiter „PDF-Vorlage“
 
@@ -259,11 +319,11 @@ Gebühren zählen je versendeter Mahnung, Zinsen laufen Tag für Tag auf den fä
 - Jede versendete oder erfasste Mahnung einer Rechnung addiert die Gebühr ihrer Stufe, Firmen- oder Privatgebühr je nach Kunde.
 - Fasst eine E-Mail mehrere Rechnungen zusammen, fällt die Gebühr für jede Rechnung an.
 - Telefonate, Zahlungszusagen und das bloße Drucken der aktuellen Stufe kosten nichts.
-- Kunden mit dem Schlagwort „ohne Zinsen und Gebühren“ zahlen keine.
+- Kunden mit dem Schlagwort „keine Gebühren“ zahlen keine Mahngebühren.
 
 ### Verzugszinsen
 
-Je Zeitraum mit gleichem offenem Betrag wird gerechnet und gerundet:
+Kunden mit dem Schlagwort „keine Zinsen“ zahlen keine Verzugszinsen. Für alle anderen wird je Zeitraum mit gleichem offenem Betrag gerechnet und gerundet:
 
 **Zinsen = offener Betrag × Jahreszinssatz / 100 × Tage / 365**
 
@@ -294,6 +354,9 @@ Die Rechnung über Zinsen und Gebühren ist der Abschluss. Sie enthält eine Pos
 | Falsche Sprache im PDF | Die Sprache kommt von der Kundenkarte. Ohne Kundensprache gilt die Sprache des Benutzers. Prüfen Sie auch, ob für die Sprache ein Text existiert. |
 | Schrift im PDF anders als im Editor | Das PDF kennt nur die eingebauten Schriften, andere werden ersetzt. Größe, Fett und Farbe bleiben. |
 | Kein QR-Code | Option aus, Bankverbindung ausgeblendet, kein Bankkonto, Zahlungsart nicht Überweisung, laufende Lastschrift oder nicht in Euro. |
-| Zinsen fehlen | Kein Zinssatz eingetragen, die Stufe aus „Verzugszinsen ab“ noch nicht versendet, Kunde mit Schlagwort „ohne Zinsen“, oder die Gebührenrechnung existiert schon. |
+| Zinsen fehlen | Kein Zinssatz eingetragen, die Stufe aus „Verzugszinsen ab“ noch nicht versendet, Kunde mit Schlagwort „keine Zinsen“, oder die Gebührenrechnung existiert schon. |
+| Gebühren fehlen | Die Stufe hat für diese Kundenart (Firma/Privat) keine Gebühr, der Kunde hat das Schlagwort „keine Gebühren“, oder die Gebührenrechnung existiert schon. |
+| Schlagwörter fehlen nach dem Aktivieren | Das Modul Kategorien war beim Aktivieren aus. Kategorien aktivieren, dann Mahnung deaktivieren und wieder aktivieren. Oder ein Feld war schon gefüllt: Dann legt Mahnung dafür nichts an. |
+| Kunde wird trotz Schlagwort berechnet bzw. gemahnt | In den Einstellungen ist ein anderes Schlagwort gewählt als das am Kunden. Feld in den Einstellungen und Schlagwort auf der Kundenkarte vergleichen. |
 | Kunde als Privat statt Firma | USt-IdNr. eintragen oder „Art des Geschäftspartners“ auf der Kundenkarte setzen. |
 | Eine Mahnung ungewollt erfasst | Das Ereignis im Verlauf des Reiters öffnen und im Kalender löschen. Die Stufe und ihre Gebühr gelten dann als nicht versendet. |

@@ -132,7 +132,7 @@ class MahnungTest extends CommonClassTest
 		}
 		$conf->global->MAIN_DISABLE_ALL_MAILS = 1;
 		unset($conf->global->MAHNUNG_START_DATE, $conf->global->MAHNUNG_EXCLUDED_CATEGORY);
-		unset($conf->global->MAHNUNG_PENALTY_RATE, $conf->global->MAHNUNG_PENALTY_RATE_PRIVATE, $conf->global->MAHNUNG_INTEREST_LEVEL, $conf->global->MAHNUNG_NOPENALTY_CATEGORY);
+		unset($conf->global->MAHNUNG_PENALTY_RATE, $conf->global->MAHNUNG_PENALTY_RATE_PRIVATE, $conf->global->MAHNUNG_INTEREST_LEVEL, $conf->global->MAHNUNG_NOFEE_CATEGORY, $conf->global->MAHNUNG_NOINTEREST_CATEGORY);
 
 		$socs = "SELECT rowid FROM ".$db->prefix()."societe WHERE nom LIKE 'MAHNUNGTEST%'";
 		$resql = $db->query($socs);
@@ -182,7 +182,7 @@ class MahnungTest extends CommonClassTest
 
 		$module = new modMahnung($db);
 
-		$this->assertSame(array('1.1.8', 'Christoph Sareng (fork of Relances, Guiltek)', array('index', 'emailtemplates'), 1, array(8, 1)), array($module->version, $module->editor_name, $module->module_parts['hooks'], $module->module_parts['substitutions'], $module->phpmin));
+		$this->assertSame(array('1.1.9', 'Christoph Sareng (fork of Relances, Guiltek)', array('index', 'emailtemplates'), 1, array(8, 1)), array($module->version, $module->editor_name, $module->module_parts['hooks'], $module->module_parts['substitutions'], $module->phpmin));
 		$this->assertTrue((bool) $db->query("SELECT rowid FROM ".$db->prefix()."mahnung_level"), 'Enabling the module creates its table: '.$db->lasterror());
 		$this->assertSame(0, $module->cronjobs[0]['status']);
 		$this->assertSame(array('MAHNUNG_START_DATE', 0), array($module->const[0][0], $module->const[0][6]), 'Kept when the module is disabled for an update: the reminders go on');
@@ -1138,7 +1138,14 @@ class MahnungTest extends CommonClassTest
 		$rows = $mahnung->getInvoices($this->savuser, $now, array($company, $person, $exempt));
 		$this->assertSame(array_merge($empty, array('fees' => 5.0, 'nbfees' => 1)), $mahnung->getPenalties($rows[$ids['company']], $now), 'No rate: the fee of the level 10 only');
 		$conf->global->MAHNUNG_PENALTY_RATE = '12,40';
-		$conf->global->MAHNUNG_NOPENALTY_CATEGORY = $category->id;
+		$conf->global->MAHNUNG_NOFEE_CATEGORY = $category->id;
+		$rows = $mahnung->getInvoices($this->savuser, $now, array($company, $person, $exempt), 0);
+		$this->assertSame(array('days' => 30, 'penalties' => 1.22, 'fees' => 0.0, 'nbfees' => 0, 'rate' => 12.4), $mahnung->getPenalties($rows[$ids['exempt']], $now), 'The tag without fees: the interest only');
+		unset($conf->global->MAHNUNG_NOFEE_CATEGORY);
+		$conf->global->MAHNUNG_NOINTEREST_CATEGORY = $category->id;
+		$rows = $mahnung->getInvoices($this->savuser, $now, array($company, $person, $exempt), 0);
+		$this->assertSame(array('days' => 30, 'penalties' => 0.0, 'fees' => 5.0, 'nbfees' => 1, 'rate' => 12.4), $mahnung->getPenalties($rows[$ids['exempt']], $now), 'The tag without interest: the fees only');
+		$conf->global->MAHNUNG_NOFEE_CATEGORY = $category->id;
 		$rows = $mahnung->getInvoices($this->savuser, $now, array($company, $person, $exempt), 0);
 		$this->assertSame(array('days' => 30, 'penalties' => 1.22, 'fees' => 5.0, 'nbfees' => 1, 'rate' => 12.4), $mahnung->getPenalties($rows[$ids['company']], $now), '120 x 12.40 % x 30 / 365, from the due date');
 		$this->assertSame(array('days' => 30, 'penalties' => 1.22, 'fees' => 2.5, 'nbfees' => 1, 'rate' => 12.4), $mahnung->getPenalties($rows[$ids['person']], $now), 'A private customer: its fee, the rate of the companies');

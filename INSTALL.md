@@ -59,7 +59,7 @@ Unter **Start > Einstellungen > Module > Mahnung** (Zahnrad-Symbol beim Modul):
    - Der Basiszinssatz ändert sich zum 1. Januar und 1. Juli und muss von Hand angepasst werden.
 2. **Verzugszinsen ab Mahnstufe:** die Stufe, ab der Zinsen verlangt werden. Sie werden dann rückwirkend ab Fälligkeit berechnet.
 3. **Mahnstufen:** für jede Stufe Tage nach Fälligkeit, Bezeichnung, Empfänger, E-Mail-Vorlage, PDF-Anhang, **Gebühr Firmen** und **Gebühr Privat**. Die Gebühren werden über die Stufen addiert.
-4. **Schlagwörter (optional):** Kunden, die nie gemahnt werden, und Kunden ohne Zinsen und Gebühren.
+4. **Schlagwörter (optional, Modul Kategorien):** „nie mahnen“, „keine Gebühren“, „keine Zinsen“. Mahnung legt sie beim Aktivieren an und trägt sie ein, wenn die Felder leer sind. War das Modul Kategorien beim Aktivieren aus: zuerst Kategorien aktivieren, dann Mahnung deaktivieren und wieder aktivieren. Ausführlich in der Anleitung (Rechnungen > Mahnungen > Anleitung).
 5. **PDF (optional):** im Reiter **„PDF-Vorlage“** die Optionen der Vorlage und die Vorschau, im Reiter **„PDF-Texte“** die Texte je Mahnstufe und Sprache. Soll das PDF mit der E-Mail hinausgehen, in der Mahnstufe unter „PDF anhängen“ „Mahnschreiben je Rechnung + Rechnung“ wählen.
 6. **E-Mail-Vorlagen** prüfen und an Ihr Unternehmen anpassen: Start > Einstellungen > E-Mails > E-Mail-Vorlagen, Typ „Mahnungen (Modul Mahnung)“.
 

@@ -83,7 +83,7 @@ class modMahnung extends DolibarrModules
 		$this->editor_url = 'https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung';		// Must be an external online web site: the project of the fork
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.1.8';
+		$this->version = '1.1.9';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -566,11 +566,12 @@ class modMahnung extends DolibarrModules
 		dol_include_once('/mahnung/class/mahnung.class.php');
 		$mahnung = new Mahnung($this->db);
 		if ((!getDolGlobalInt('MAHNUNG_TEMPLATES_INIT') && $mahnung->initTemplates() < 0) || $mahnung->upgradeTemplates() < 0
-			|| ($user instanceof User && $mahnung->initDefaultLevels($user) < 0)) {	// No user when enabled from the command line
+			|| ($user instanceof User && ($mahnung->initDefaultLevels($user) < 0 || $mahnung->initTags($user) < 0))) {	// No user when enabled from the command line
 			$this->error = $mahnung->error;
 			return -1;
 		}
 		dolibarr_set_const($this->db, 'MAHNUNG_TEMPLATES_INIT', '1', 'chaine', 0, '', $conf->entity);
+		dolibarr_del_const($this->db, 'MAHNUNG_NOPENALTY_CATEGORY', $conf->entity);	// Replaced by the tags without fees and without interest (1.1.9)
 
 		// Permissions
 		$this->remove($options);

@@ -5,6 +5,12 @@ Project: https://github.com/MisterCBZ/dolibarr-mistercbz-mahnung
 Fork initiated by Christoph Sareng <doli@vssi.de> of the module Relances (technical name `dunning`) 1.7.0 by Maxime DION, Guiltek: https://github.com/guiltekmdion/dolibarr-relances.
 The history of the original module is kept in [docs/original-relances/ChangeLog.md](docs/original-relances/ChangeLog.md).
 
+## 1.1.9
+
+- New: the setting "customers without interest nor fees" is replaced by two tags, "no fees" and "no interest": a customer with both owes neither. Customers of a tag are reminded as usual.
+- New: the activation of the module fills the empty settings of the tags (never remind, no fees, no interest) with the customer tags "Mahnung: nie mahnen", "Mahnung: keine Gebühren", "Mahnung: keine Zinsen" (in English "Dunning: never", "Dunning: no fees", "Dunning: no interest" when the default language is not German), found by their German or English name or created, when the module Categories is enabled. Enabled later: disable and enable the module again.
+- Guide: section on the tags.
+
 ## 1.1.8
 
 - Fix: the links of the description of the module (tab About, list of the modules) to INSTALL.md, docs/ANLEITUNG.md, the ChangeLog and the original documentation open them in the tab Guide of the setup; other files of the module open at their URL.
