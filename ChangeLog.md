@@ -7,7 +7,7 @@ The history of the original module is kept in [docs/original-relances/ChangeLog.
 
 ## 1.1.11
 
-- The installation zip of the current version is in the folder release of the project, linked from the README (not in the zip itself).
+- README: links to the release 1.1.11 and its zip (the zip is only in the release, not in the project).
 
 ## 1.1.10
 
